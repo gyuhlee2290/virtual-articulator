@@ -1,0 +1,588 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Virtual Articulator — User Manual</title>
+<style>
+:root{
+  --bg:#f3f2ee; --panel:#ffffff; --ink:#1d1c1a; --ink2:#52514e; --muted:#8a877f; --line:#e3e0d9; --soft:#f6f5f2;
+  --accent:#2a78d6; --accent-weak:#e6f0fb; --warn:#b4471b; --warn-weak:#fdf0e9; --ok:#1d7a3e;
+  --r:#2a78d6; --l:#eb6834; --pro:#008300; --red:#d62020; --amb:#e8b100; --mag:#b0129e;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);
+  font:15px/1.6 "Segoe UI",system-ui,"Malgun Gothic",sans-serif}
+main{max-width:880px;margin:0 auto;padding:28px 16px 80px}
+header{margin-bottom:20px}
+header h1{font-size:26px;margin:0 0 4px;letter-spacing:-.01em}
+header .sub{color:var(--ink2)}
+header .meta{color:var(--muted);font-size:13px;margin-top:6px}
+nav.toc{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:12px 18px;margin:18px 0 26px;font-size:14px}
+nav.toc b{display:block;margin-bottom:4px}
+nav.toc ol{margin:0;padding-left:20px;columns:2;column-gap:28px}
+nav.toc a{color:var(--accent);text-decoration:none}
+nav.toc a:hover{text-decoration:underline}
+section{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:6px 24px 18px;margin:0 0 18px}
+h2{font-size:20px;margin:18px 0 10px;padding-bottom:6px;border-bottom:1px solid var(--line)}
+h3{font-size:16px;margin:20px 0 6px;display:flex;align-items:center;gap:8px}
+p{margin:6px 0}
+ul,ol{margin:6px 0;padding-left:22px}
+li{margin:3px 0}
+.btn{display:inline-block;border:1px solid var(--line);background:var(--soft);border-radius:6px;padding:0 7px;font-size:13.5px;line-height:1.6;white-space:nowrap}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:#fff}
+code,.file{font-family:inherit;background:var(--soft);border:1px solid var(--line);border-radius:5px;padding:0 5px;font-size:14px;white-space:nowrap}
+.n{display:inline-flex;align-items:center;justify-content:center;flex:none;width:22px;height:22px;border-radius:50%;
+  background:var(--ink);color:#fff;font-size:12.5px;font-weight:700;line-height:1}
+.note{color:var(--ink2);font-size:14px}
+.muted{color:var(--muted)}
+.callout{border-radius:10px;padding:10px 14px;margin:12px 0;font-size:14.5px}
+.callout.time{background:var(--warn-weak);border:1px solid #f1d3c3}
+.callout.time b:first-child{color:var(--warn)}
+.callout.info{background:var(--accent-weak);border:1px solid #cfe0f5}
+.cards{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:10px 0}
+.card{border:1px solid var(--line);border-radius:10px;padding:10px 14px;background:var(--soft)}
+.card .fn{font-weight:700;font-size:15.5px}
+.card p{font-size:14px;margin:4px 0 0}
+table{border-collapse:collapse;width:100%;margin:8px 0;font-size:14px}
+th,td{border-bottom:1px solid var(--line);padding:6px 8px;text-align:left;vertical-align:top}
+th{color:var(--ink2);font-weight:600;background:var(--soft)}
+td.num{white-space:nowrap;font-variant-numeric:tabular-nums}
+.dot{display:inline-block;width:11px;height:11px;border-radius:50%;vertical-align:-1px;margin-right:4px;border:1px solid #0002}
+.steps{counter-reset:s;list-style:none;padding-left:0}
+.steps li{counter-increment:s;position:relative;padding-left:32px;margin:7px 0}
+.steps li::before{content:counter(s);position:absolute;left:0;top:2px;width:22px;height:22px;border-radius:50%;background:var(--accent);color:#fff;
+  font-size:12.5px;font-weight:700;display:flex;align-items:center;justify-content:center}
+
+/* 화면 배치도 */
+.mock{display:grid;grid-template-columns:1fr 226px;border:1px solid #c9c5bb;border-radius:10px;overflow:hidden;margin:12px 0 6px;font-size:12.5px;line-height:1.4;background:var(--bg)}
+.mv{position:relative;min-height:330px}
+.mv .tag{position:absolute;background:#fff;border:1px solid var(--line);border-radius:7px;padding:5px 8px;display:flex;gap:6px;align-items:flex-start;box-shadow:0 1px 4px #0000000d}
+.mv .viewbar{left:8px;top:8px;right:8px;flex-wrap:wrap}
+.mv .hud{left:8px;top:58px;width:170px}
+.mv .legend{right:8px;top:58px}
+.mv .scene{position:absolute;left:50%;top:52%;transform:translate(-50%,-50%);color:var(--muted);text-align:center;font-size:13px}
+.mv .scene svg{display:block;margin:0 auto 4px}
+.mv .drawer{left:0;right:0;bottom:0;border-radius:0;border-width:1px 0 0;box-shadow:none;background:#fffffff2}
+.mp{background:#fff;border-left:1px solid var(--line);padding:8px}
+.mp .row{display:flex;gap:6px;align-items:center;padding:6px 4px;border-bottom:1px solid var(--line)}
+.mp .row:last-child{border-bottom:0}
+.mp .row.title{font-weight:700;font-size:12px;border-bottom:0;padding-bottom:2px}
+.mp .fold{color:var(--muted);font-size:11.5px;margin-left:auto}
+.caption{font-size:13px;color:var(--muted);margin-bottom:6px}
+
+figure.axis{margin:12px 0;display:grid;grid-template-columns:minmax(0,360px) 1fr;gap:16px;align-items:center}
+figure.axis svg{width:100%;height:auto;background:#fff;border:1px solid var(--line);border-radius:8px}
+figure.axis svg text{font-family:inherit;font-size:10.5px;fill:var(--muted)}
+figure.axis figcaption{font-size:14px;color:var(--ink2)}
+
+.faq dt{font-weight:700;margin-top:12px}
+.faq dd{margin:2px 0 0 0;color:var(--ink2)}
+footer{color:var(--muted);font-size:13px;text-align:center;margin-top:26px}
+
+@media (max-width:640px){
+  body{font-size:14.5px}
+  section{padding:4px 16px 14px}
+  nav.toc ol{columns:1}
+  .cards{grid-template-columns:1fr}
+  .mock{grid-template-columns:1fr}
+  .mp{border-left:0;border-top:1px solid var(--line)}
+  figure.axis{grid-template-columns:1fr}
+  table{font-size:13px}
+}
+@media print{
+  body{background:#fff}
+  section{break-inside:avoid-page;border-color:#ccc}
+  nav.toc{display:none}
+}
+</style>
+</head>
+<body>
+<main>
+
+<header>
+  <h1>Virtual Articulator — User Manual</h1>
+  <div class="sub">Mounts upper and lower scans (STL or PLY) on an average-value articulator, moves the mandible, and shows where the teeth touch and where they separate.</div>
+  <div class="meta"><b>2.0 beta 6 (test version) · 2026-12-25 · <a href="#m-ref">Make a reference STL</a> added, sections start folded, exocad file names recognized, new-version notice</b><br>Short edition · 2026-12-15 · Patient files are read only on this PC and are never sent anywhere.</div>
+</header>
+
+<nav class="toc">
+  <b>Contents</b>
+  <ol>
+    <li><a href="#start">Getting started</a></li>
+    <li><a href="#first">Your first case</a></li>
+    <li><a href="#layout">The screen at a glance</a></li>
+    <li><a href="#menus">Section by section</a></li>
+    <li><a href="#colors">Reading the colors</a></li>
+    <li><a href="#trouble">Troubleshooting</a></li>
+    <li><a href="#license">Copyright and terms of use</a></li>
+  </ol>
+</nav>
+
+<!-- ───────────────────────── 1 ───────────────────────── -->
+<section id="start">
+  <h2>1. Getting started</h2>
+
+  <h3>What you need: one case folder</h3>
+  <ul>
+    <li>The upper and lower scan files (STL or PLY) must be <b>directly inside the folder</b>. Files in subfolders are not read.</li>
+    <li>You need <b>at least one</b> upper and one lower file. Restoration files (crowns, provisionals, and so on) placed in the same folder are loaded with them. Apart from bite scans, <b>files are sorted into scans and restorations by name</b> (see the table). Overlap is handled differently for the two, so after opening the case, first check the <a href="#m-model">[Models]</a> list.
+      <table>
+        <tr><th style="width:18%"></th><th>Treated as scans</th><th>Treated as restorations</th></tr>
+        <tr><td><b>3Shape</b></td><td>Names containing <code>scan</code>, e.g. <code>Upper_PreparationScan.stl</code></td><td>All other names</td></tr>
+        <tr><td><b>exocad</b></td><td><code>…-upperjaw.stl</code>, <code>…-lowerjaw.stl</code>, <code>…-antagonist.stl</code>; also <code>case.stl</code> and <code>case-25.stl</code> when a <code>…_cad</code> file of the same case is present</td><td><code>…_cad.stl</code></td></tr>
+      </table></li>
+    <li>In exocad cases, <code>-situ</code> (original shape), <code>-gingiva</code> and <code>-marker</code> (scan body) files overlap the main scan, so they are opened <b>unchecked</b>. A <code>-waxup</code> file is also unchecked when the same jaw has a <code>_cad</code> restoration. Check them under [Models] if you need them. Files that exocad saved in OFF format instead of STL cannot be read.</li>
+    <li>The program works out which files are upper and which are lower. If it gets one wrong, change it later under <a href="#m-model">[Models]</a>.</li>
+    <li>The folder may also contain <b>bite scans</b>, as exported by 3Shape (buccal bite registrations with <code>Bite</code> in the file name, e.g. <code>BiteScan</code>, <code>BiteScan2</code>). Bite scans are left out of the contact calculation, and the upper and lower keep <b>the alignment exported by 3Shape or exocad</b> — see <a href="#m-bite">[Bite scans]</a>.</li>
+  </ul>
+
+  <h3>Method A — drag the folder onto the icon</h3>
+  <p>In File Explorer, drag the case folder and <b>drop it on</b> this icon. The case opens right away.</p>
+  <div class="cards">
+    <div class="card"><div class="fn">VirtualArticulator_2.0beta6.exe</div><p>This version comes as a single program file. Nothing else needs to be installed.</p></div>
+  </div>
+
+  <h3>Method B — start the program, then choose [Open folder…]</h3>
+  <ol class="steps">
+    <li>Double-click <span class="file">VirtualArticulator_2.0beta6.exe</span>.</li>
+    <li>When the “Virtual Articulator” start screen appears in your browser, click <span class="btn primary">Open folder…</span> in the center (the same button is also at the upper right).</li>
+    <li>Choose the case folder in the window that opens and confirm.</li>
+  </ol>
+  <div class="callout time">
+    <b>⏱ The folder window can take up to about 10 seconds to appear.</b><br>
+    While the screen says “Opening the folder window…”, please just wait. The buttons are locked in the meantime, so clicking again will not open a second window.
+    If it still does not appear, it may be hidden behind another window — try minimizing the browser for a moment.
+    The window opens on the monitor where your mouse is. From the second time on, it starts in the folder that contains your last case, so neighboring cases are easy to pick.
+  </div>
+
+  <h3>Choosing the language</h3>
+  <p>Use the <span class="btn">한국어</span> <span class="btn">English</span> <span class="btn">日本語</span> buttons at the top of the right-hand panel. At first the program follows your browser’s language; after that it remembers your choice in that browser. Changing the language reloads the screen: a case opened from a folder is loaded again (files dropped onto the screen must be opened again), but changed settings and articulating-paper marks are reset. The user manual also opens in the language you chose.</p>
+
+  <h3>Once it is open</h3>
+  <ul>
+    <li><b>Only a browser window appears.</b> The program itself runs out of sight. It takes a few seconds for the browser to open, so please wait a moment rather than double-clicking again.</li>
+    <li><b>To finish, just close the articulator tab (or window) in the browser.</b> When every articulator tab is closed, the program shuts itself down a few seconds later.</li>
+    <li>After loading the models, the program finds the occlusal plane and incisal point automatically and mounts the case. Depending on the size of the case, this takes from a few seconds to a little over ten.</li>
+    <li>You can also drop STL or PLY files directly onto the browser screen.</li>
+  </ul>
+  <div class="callout info">
+    <b>No internet connection is needed.</b> Everything, including the 3D graphics component (three.js), is inside the program. All you need is a browser, and patient files never leave this PC.<br>
+    <b>New-version notice</b> — when an internet connection is available, the program reads the latest version number from xangleonline.com at startup and shows a notice at the upper right only if there is a newer version. Only the version number is read; patient files and case names are not sent. Nothing is installed automatically: download it yourself with [Get it from the website]. Beta versions announce both newer betas and releases.
+  </div>
+</section>
+
+<!-- ───────────────────────── 2 ───────────────────────── -->
+<section id="first">
+  <h2>2. Your first case (5 minutes)</h2>
+  <ol class="steps">
+    <li>Open a case (section 1 above). The sections on the right are folded; click a title to unfold it.</li>
+    <li>If the case has bite scans, look at <a href="#m-bite">[Bite scans]</a> and check their distance from the upper and lower scans and the matched area. In two 3Shape cases the distances were 0.10–0.15 mm; treat these as a reference, not a pass mark.</li>
+    <li>Click <span class="btn">Lower occlusal</span> at the top and check that the three points are in the right places:
+      <span class="dot" style="background:#1d1c1a"></span>incisal point · <span class="dot" style="background:var(--r)"></span>last right posterior tooth · <span class="dot" style="background:var(--l)"></span>last left posterior tooth.
+      If not, mark them again with <a href="#m-mount">[Pick manually (3 points)]</a>. If only one side or the front was scanned, a box for marking teeth appears first instead — see <a href="#m-part">Mounting a partial arch</a>.</li>
+    <li>In <a href="#m-move">[Mandibular movement]</a> on the right, choose <span class="btn">Right lateral</span> and drag the slider slowly. The finding appears on the last line of the readout box at the upper left (green = no contact to warn about, orange ⚠ = a contact worth checking; it is not a verdict on whether the patient’s occlusion is normal).</li>
+    <li>In <a href="#m-paper">[Virtual articulating paper]</a>, click <span class="btn primary">Record</span>. Colored marks appear for each movement, and the posterior disclusion graph opens at the bottom.</li>
+    <li>To see the prepared teeth without the restorations, uncheck the restoration files under <a href="#m-model">[Models]</a> and record again.</li>
+  </ol>
+</section>
+
+<!-- ───────────────────────── 3 ───────────────────────── -->
+<section id="layout">
+  <h2>3. The screen at a glance</h2>
+  <div class="caption">The numbers match those in “4. Section by section” below.</div>
+  <div class="mock" role="img" aria-label="Screen layout: 3D view on the left, settings panel on the right">
+    <div class="mv">
+      <div class="tag viewbar"><span class="n">1</span><span>View buttons (front, sides, occlusal…), Cross-section, Measure distance, Capture</span></div>
+      <div class="tag hud"><span class="n">2</span><span>Readout box<br><span class="muted">movement · condyles · gap by region · finding</span></span></div>
+      <div class="tag legend"><span>Paper legend<br><span class="muted">(after recording)</span></span></div>
+      <div class="scene">
+        <svg width="150" height="78" viewBox="0 0 150 78" aria-hidden="true">
+          <path d="M20 30 Q75 -6 130 30" fill="none" stroke="#c9bfae" stroke-width="12" stroke-linecap="round"/>
+          <path d="M24 50 Q75 18 126 50" fill="none" stroke="#bfb6a6" stroke-width="12" stroke-linecap="round"/>
+          <circle cx="12" cy="66" r="6" fill="var(--r)"/><circle cx="138" cy="66" r="6" fill="var(--l)"/>
+        </svg>
+        3D view — drag to rotate
+      </div>
+      <div class="tag drawer"><span class="n">3</span><span>Posterior disclusion graph <span class="muted">(slides up from the bottom — button at the lower right)</span></span></div>
+    </div>
+    <div class="mp">
+      <div class="row title">Settings panel</div>
+      <div class="row"><span class="n">4</span>Open folder · new window</div>
+      <div class="row"><span class="n">5</span>Models</div>
+      <div class="row"><span class="n">6</span>Bite scans<span class="fold">if present</span></div>
+      <div class="row"><span class="n">7</span>Mounting</div>
+      <div class="row"><span class="n">8</span>Mandibular movement</div>
+      <div class="row"><span class="n">9</span>Articulating paper</div>
+      <div class="row"><span class="n">10</span>Reference STL</div>
+      <div class="row"><span class="n">11</span>Cross-section</div>
+      <div class="row"><span class="n">12</span>Measure distance</div>
+      <div class="row"><span class="n">13</span>Display</div>
+      <div class="row"><span class="n">14</span>Method, limits</div>
+    </div>
+  </div>
+  <p class="note">Click a section title to fold or unfold it. All sections are folded at first. [Bite scans] appears only when the case contains bite scans.</p>
+</section>
+
+<!-- ───────────────────────── 4 ───────────────────────── -->
+<section id="menus">
+  <h2>4. Section by section</h2>
+
+  <h3 id="m-view"><span class="n">1</span>3D view and view buttons</h3>
+  <ul>
+    <li><b>Mouse</b> — drag with the left button to rotate, drag with the right button to pan, and use the wheel to zoom.</li>
+    <li><b>View buttons</b> — one click turns the case to a set direction. <span class="btn">Lower occlusal</span> temporarily hides the upper, and <span class="btn">Upper occlusal</span> hides the lower. Any other view shows both again.</li>
+    <li><b>Capture</b> — at the end of the row of view buttons. It <b>copies</b> the current 3D view as an image. Press <b>Ctrl+V</b> wherever you want to paste it (a document, a slide, a chat, a chart note).
+      <ul>
+        <li>The image includes the 3D view, the readout box, and the legend, plus the disclusion graph, the cross-section window, and any measurements if they are showing. The buttons and the settings panel are left out, so <b>the case folder name (which may be the patient’s name) does not appear in the image.</b> The scan image itself is still patient data, so take care when sending it to others.</li>
+        <li>The image shows exactly what is on the screen, so set the view and jaw position first. On a large screen it takes 1–2 seconds.</li>
+        <li>If the browser does not allow copying, the image is saved to your Downloads folder instead (<code>Articulator_capture_date_time.png</code>).</li>
+      </ul>
+    </li>
+    <li><b>The articulator on screen</b> — the upper is fixed and only the mandible moves. The condyles are shown as balls (<span class="dot" style="background:var(--r)"></span>right R, <span class="dot" style="background:var(--l)"></span>left L). The gray lines are the protrusive condylar paths, the colored dashed lines are the nonworking condylar paths, and the gray dashed triangle is the Bonwill triangle. The articulator body (frames, posts, plaster) is decorative and can be turned off under <a href="#m-show">[Display]</a>.</li>
+  </ul>
+
+  <h3 id="m-hud"><span class="n">2</span>Readout box (upper left)</h3>
+  <ul>
+    <li><b>Top line</b>: the current movement and how far the condyle has moved.</li>
+    <li><b>Incisal point</b>: lateral (Lat), anterior (Ant), and vertical (Vert) movement in mm.</li>
+    <li><b>R condyle · L condyle</b>: anteroposterior (A–P), vertical (Vert), and lateral (Lat) movement. During lateral movements, (working) or (nonworking) is added.</li>
+    <li><b>Right posterior · Left posterior · Anterior (incisors–canines)</b>: the smallest gap in each region, measured perpendicular to the occlusal plane. It turns to a red <b style="color:var(--red)">Contact</b> when the gap is within the contact threshold, and to a magenta <b style="color:var(--mag)">Penetration</b> (interference) when the models overlap more deeply than allowed. This refers to the models; confirm intraorally whether there is a true occlusal interference.</li>
+    <li><b>Finding (last line)</b>:
+      <span style="color:var(--ok);font-weight:700">Posterior disclusion — canine guidance</span>,
+      <span style="color:var(--ok);font-weight:700">Working-side posterior contact — group function</span>,
+      <span style="color:var(--warn);font-weight:700">⚠ Nonworking (L or R) posterior contact</span>,
+      <span style="color:var(--warn);font-weight:700">⚠ Posterior contact during protrusion</span>, and so on.<br>These labels are based only on the gap in regions divided by distance from the incisal point. Whether it is canine guidance or group function is for you to judge: look at the contact dots to see which teeth guide the movement and whether several working-side teeth touch together.</li>
+    <li><b>not in the scan</b> — in a partial-arch case, there are no scanned teeth in that region. If the guiding teeth (the working-side canine for lateral movement, the incisors for protrusion) or the working-side posterior teeth are not in the scan, that movement is not labeled as canine guidance or group function, and the reason is shown instead.</li>
+  </ul>
+
+  <h3 id="m-graph"><span class="n">3</span>Posterior disclusion graph (bottom of the screen)</h3>
+  <p>It opens by itself after you record in <a href="#m-paper">[Virtual articulating paper]</a>. If you close it, click <span class="btn">Posterior disclusion graph ▴</span> at the lower right to bring it back. There are three panels: protrusion, right laterotrusion, and left laterotrusion.</p>
+  <figure class="axis">
+    <svg viewBox="0 0 340 178" role="img" aria-label="How to read the axes: zero is at the top, and disclusion increases downward">
+      <text x="160" y="13" text-anchor="middle">Horizontal movement of incisal point (mm)</text>
+      <g text-anchor="middle"><text x="40" y="33">0</text><text x="92" y="33">1</text><text x="144" y="33">2</text><text x="196" y="33">3</text><text x="248" y="33">4</text><text x="300" y="33">5</text></g>
+      <line x1="40" x2="300" y1="40" y2="40" stroke="#c9c5bb"/>
+      <line x1="40" x2="300" y1="95" y2="95" stroke="#eeece6"/>
+      <line x1="40" x2="300" y1="150" y2="150" stroke="#eeece6"/>
+      <g text-anchor="end"><text x="34" y="43">0.0</text><text x="34" y="98">1.0</text><text x="34" y="153">2.0</text></g>
+      <line x1="40" x2="300" y1="43" y2="43" stroke="#8a877f" stroke-dasharray="3 3"/>
+      <path d="M40 41 L300 136" fill="none" stroke="var(--r)" stroke-width="2"/>
+      <path d="M40 41 L118 43 L300 118" fill="none" stroke="var(--l)" stroke-width="2"/>
+      <line x1="82" y1="118" x2="80" y2="48" stroke="var(--l)" stroke-width="1" stroke-dasharray="2 2"/>
+      <text x="44" y="131" style="fill:var(--l)">orange on dotted line = contact</text>
+      <path d="M322 60 L322 140" stroke="#52514e" stroke-width="1.4" marker-end="url(#ah)"/>
+      <defs><marker id="ah" markerWidth="8" markerHeight="8" refX="4" refY="7" orient="auto"><path d="M0 0 L8 0 L4 8 z" fill="#52514e" transform="rotate(-90 4 4)"/></marker></defs>
+      <text x="330" y="100" text-anchor="middle" transform="rotate(90 330 100)" style="fill:#52514e">more disclusion</text>
+    </svg>
+    <figcaption>
+      <b>Horizontal axis (top)</b> — how far the incisal point has moved horizontally from where the mandible actually started (mm). If a high restoration makes it start open, that open position is zero.<br>
+      <b>Vertical axis</b> — the smallest posterior gap on each side (mm). <b>Zero is at the top, and the lower the curve, the wider the separation</b> — the same direction in which the mandible drops.<br>
+      <span class="dot" style="background:var(--r)"></span>blue = right posterior, <span class="dot" style="background:var(--l)"></span>orange = left posterior, dotted line = contact threshold.<br>
+      <span class="muted">This picture is only an example of how to read the graph.</span>
+    </figcaption>
+  </figure>
+  <ul>
+    <li>Hold the mouse over a curve to see the values at that point (right and left posterior, anterior).</li>
+    <li>Click <span class="btn">Show as table</span> to list the gaps at 0.5, 1, 2, and 3 mm of incisal movement.</li>
+    <li>In a partial-arch case, only the side present in the scan is drawn. When the guiding teeth are not in the scan, a note says that the separation may appear smaller than in reality.</li>
+  </ul>
+
+  <h3 id="m-open"><span class="n">4</span>Opening and closing cases</h3>
+  <ul>
+    <li><span class="btn primary">Open folder…</span> — opens another case in this window. The marks of the previous case are cleared.</li>
+    <li><span class="btn">Open in new window…</span> — opens another case in an additional window, for side-by-side comparison. If the new window is blocked, click the pop-up blocker icon at the right of the address bar and allow it.</li>
+    <li><span class="btn">Close</span> — closes the case and returns to the empty start screen. Marks, paths, and jaw position are cleared too (the files are untouched, so you can open them again). The program keeps running, and you can go on to open another case.</li>
+    <li>The gray text below the buttons is the name of the folder that is open.</li>
+    <li><span class="btn">User manual</span> — at the top right of the panel. Opens this manual in a new tab. The manual is built into the exe, so it opens even if you copy only the exe to another PC. The file <span class="file">UserManual_en.html</span> has the same content.</li>
+  </ul>
+
+  <h3 id="m-model"><span class="n">5</span>Models</h3>
+  <ul>
+    <li>Each loaded file is listed on its own line.</li>
+    <li><b>Unchecking a file</b> removes it from both the view and the contact calculation — for example, to see the prepared teeth without the restorations.</li>
+    <li><b>Box on the right</b> (Upper scan · Upper resto. · Lower scan · Lower resto. · Bite) — change it when the automatic sorting is wrong. The bite fit and the landmarks are then measured again. Files with <code>bite</code> in the name are treated as bite scans, and the rest are sorted by name and position.</li>
+    <li><b>Bite-scan lines</b> start with a number (1, 2, … in name order). A bite scan contains both upper and lower surfaces, so it is never used in the contact calculation, only to check the alignment. Checking it overlays it in <a href="#m-bite">fit colors</a> (off at first).</li>
+    <li><b>Colors</b> — scans are drawn in gray-brown and restorations in cream. PLY files that contain color keep their scanned colors. Color itself does not affect the calculation, but <b>whether a file is a scan or a restoration does</b>: no scan allowance is applied to contact involving a restoration.</li>
+  </ul>
+
+  <h3 id="m-bite"><span class="n">6</span>Bite scans <span class="muted" style="font-weight:400;font-size:14px">(only when present)</span></h3>
+  <p><b>The upper and lower keep the alignment exported by the CAD software (3Shape or exocad).</b> 3Shape has already aligned them to the bite before export, and the author chose to keep that alignment based on experience making restorations on it. exocad also specifies that the two jaw scans are saved registered to each other, but this has not yet been checked with an actual exocad case. Check for each case that it matches the occlusion in the mouth. Bite scans are left out of the contact calculation and are used only to check how well they fit that alignment, or to realign for comparison.</p>
+  <ul>
+    <li><b>Fit of each bite scan</b> — for example <code style="white-space:normal">Bite 1 · Left — upper 0.10 · lower 0.12 mm (matched area 42% · 34%)</code>. The numbers are the distance from the bite-scan surface to that jaw scan (root mean square, RMS, using only the parts within 0.3 mm). The matched area is the share of the whole bite-scan surface that lies that close to that jaw scan; the rest is the opposing jaw, gingiva, cheek, and so on, so it is normally well below 100%. Left and Right tell you which side the bite scan is on. In two 3Shape cases the values were 0.10–0.15 mm.</li>
+    <li><b>Overlay bite scans (fit colors)</b> — draws the bite scans over the models, colored by the distance to the nearest upper or lower scan surface (<a href="#colors">reading the colors</a>). They are hidden in the occlusal views. A bite scan records the jaw position in which it was taken, so it is normal for its lower part to look displaced once the mandible moves.</li>
+    <li>If the bite scans barely touch the upper and lower scans (files exported in different coordinate systems), the program tells you. Even then, the exported coordinates are used as they are.</li>
+  </ul>
+  <h3 style="font-size:15px">For comparison: <span class="btn">Realign to bite and compare…</span></h3>
+  <p>This keeps the CAD alignment and separately calculates what happens when the upper and lower scans are <b>each</b> refitted to the bite scans (3–6 seconds). Buttons then appear so you can switch between the results. Restoration files move together with the scan of the same jaw.</p>
+  <table>
+    <tr><th style="width:30%">Button</th><th>Meaning</th></tr>
+    <tr><td><b>CAD alignment (default)</b></td><td>The exported coordinates. You can return to this at any time.</td></tr>
+    <tr><td><b>Realigned to bites 1+2</b></td><td>Refitted using both bite scans together.</td></tr>
+    <tr><td><b>Bite 1 only · Bite 2 only</b></td><td>Refitted using one bite scan. A bite scan on one side does not determine the posterior position on the other side well.</td></tr>
+  </table>
+  <ul>
+    <li><b style="color:var(--warn)">Poor fit</b> — in the alignment you have selected, this bite scan fits noticeably worse than it does when used on its own (the distance is more than 1.4 times the value obtained with that bite scan alone, or the matched area is less than 60% of the area matched with that bite scan alone). The values for that bite scan alone are shown in parentheses.</li>
+    <li><b>Change in mandibular position from the CAD alignment</b> — when a realignment is selected, how far the mandible has moved relative to the upper, at the lower incisal point and the last right and left posterior teeth (mm). In the 3Shape cases it was 0.06–0.24 mm.</li>
+    <li><b>Using one bite scan at a time…</b> — how much the single-bite results differ from each other at the same three points. With one bite scan, the posterior position on the opposite side tends to be unstable, so look at the right and left posterior differences.</li>
+    <li>If you change Upper/Lower/Bite under Models, the comparison is cleared and the CAD alignment is restored.</li>
+  </ul>
+  <div class="callout info">
+    <b>The scans overlap slightly even at MIP — the articulator uses that position as MIP, just as it is.</b> Bite scans cover only the buccal surfaces and do not show the occlusal surfaces meeting directly, and the occlusal surfaces of the aligned scans may overlap slightly (in two 3Shape cases, 0.3–0.5 mm vertically in the posterior region). This overlap is treated as a scan allowance and counts only as contact — see <a href="#m-mount">[MIP = fixed at the scan alignment]</a>. Without this, the overlap would hold the mandible open: in one case a thin, fin-like scan artifact in the lower buccal vestibule (0.2–0.4 mm wide, 4–6 mm high) overlapped an upper cusp by 1.85 mm.
+  </div>
+
+  <h3 id="m-mount"><span class="n">7</span>Mounting (average values)</h3>
+  <p>Sets the dimensions used to mount the casts. Choose one of the three buttons, or adjust the sliders yourself (you can also type in the number boxes).</p>
+  <table>
+    <tr><th style="width:26%">Preset</th><th>Values</th></tr>
+    <tr><td><b>Textbook averages</b> <span class="muted">(default)</span></td><td>Bonwill 100 mm equilateral triangle · Balkwill 26° · condylar inclination 30° · Bennett 15°</td></tr>
+    <tr><td><b>CBCT averages</b></td><td>Maggetti 2015 (n=120): triangle side 103 mm · base 100 mm · Balkwill 20° (condylar inclination and Bennett are textbook values)</td></tr>
+    <tr><td><b>With side shift</b></td><td>Textbook values with immediate side shift 0.75 mm and Bennett 7.5°</td></tr>
+  </table>
+  <table>
+    <tr><th style="width:26%">Slider</th><th>Meaning</th><th style="width:19%">Range · default</th></tr>
+    <tr><td>Bonwill triangle side</td><td>Distance from the incisal point to the condyle</td><td class="num">85–120 · 100 mm</td></tr>
+    <tr><td>Intercondylar distance</td><td>Distance between the two condyles (base of the triangle)</td><td class="num">80–125 · 100 mm</td></tr>
+    <tr><td>Balkwill angle</td><td>Angle between the occlusal plane and the Bonwill triangle</td><td class="num">5–35 · 26°</td></tr>
+    <tr><td>Sagittal condylar inclination</td><td>How steeply the condyle descends as it moves forward, <b>relative to the occlusal plane</b>. To use a value relative to the FH plane, <b>subtract</b> the angle between the two planes in the usual case, where the occlusal plane slopes downward anteriorly relative to FH (add it if the plane slopes upward).</td><td class="num">0–60 · 30°</td></tr>
+    <tr><td>Bennett angle</td><td>Seen from above (horizontal plane), the angle between the sagittal plane and the path of the nonworking condyle during lateral movement. It sets the direction of the progressive side shift.</td><td class="num">0–30 · 15°</td></tr>
+    <tr><td>Immediate side shift (ISS)</td><td>How far the whole mandible slides toward the working side at the very start of a lateral movement</td><td class="num">0–2 · 0 mm</td></tr>
+  </table>
+  <ul>
+    <li><span class="btn">Detect landmarks</span> — finds the lower incisal point and the cusps of the last right and left posterior teeth again. This runs once by itself when a case is opened.</li>
+    <li><span class="btn">Pick manually (3 points)</span> — shows the lower occlusal view; follow the order shown at the top and click ① the lower incisal point (between the incisal edges of the central incisors) → ② the buccal cusp tip of the last lower right posterior tooth → ③ the buccal cusp tip of the last lower left posterior tooth. Press <kbd>Esc</kbd> to cancel.</li>
+    <li><span class="btn">Partial arch</span> — mounts a case in which only one side or the front was scanned. See <a href="#m-part">Mounting a partial arch</a> below.</li>
+    <li><b>Midline = axis of symmetry of the dental arch</b> (on by default) — the midline is the line along which the right and left halves of the arch match best when folded. When off, the perpendicular bisector of the line joining the two posterior points is used. The bisector is also used, even when this is on, if less than half of the arch matches (for example, with partial scans).</li>
+    <li><b>MIP = fixed at the scan alignment</b> (on by default) — the position in which the scans were exported (the CAD alignment) is used as MIP (if you select a realignment for comparison, that position is used instead). If the bite was recorded in a position other than MIP, such as centric relation, that recorded position becomes the reference. The depth by which the scans overlap there is treated as a scan allowance, and the upper and lower surfaces each carry their own allowance as they move. When they meet, overlap does not count as penetration up to the largest of three values: the penetration tolerance and the allowance of each of the two surfaces. This is why, when no restoration is high, <span class="btn">Return to MIP</span> shows an incisal movement of 0.00 and the overlapping areas appear as contacts (red). When off, all overlap is judged by the penetration tolerance alone, and if it is deeper than that, the mandible is opened until the first contact.</li>
+    <li><b style="color:var(--warn)">⚠ High restoration</b> — contact involving a restoration file gets no allowance. If a restoration overlaps more deeply than the penetration tolerance at MIP, this warning appears in the mounting section and in the readout box, and, as on a real articulator, the restoration touches first and the mandible starts open. Because the mandible opens about the condylar axis, the opening at the incisal point is not the same as the depth of overlap. The red dots on the restoration are the first place to look, but confirm the contacts intraorally before deciding on any adjustment.</li>
+    <li>The gray text below explains how the landmarks were set and how much the scans overlap at MIP (greatest depth and region). It is measured vertically, so it reads larger than the true depth on steep surfaces and thin scan artifacts.</li>
+  </ul>
+
+  <h3 id="m-part" style="font-size:15px">Mounting a partial arch <span class="muted" style="font-weight:400;font-size:14px">(only one side or the front was scanned)</span></h3>
+  <p>Mark at least three lower teeth that are in the scan. The missing part is filled in from an average arch to estimate the incisal point and midline, and the case is mounted. Cases with a full arch, or most of it, are mounted automatically as before, and this box does not appear.</p>
+  <ol class="steps">
+    <li>When a case is opened, the program recognizes a partial arch and shows a box of tooth numbers at the bottom of the view. If it does not appear, press <span class="btn">Partial arch</span>.</li>
+    <li>Choose a number and click that tooth on the model. The box tells you where to click: the middle of the incisal edge for incisors, the cusp tip for canines, the buccal cusp tip for premolars, and the mesiobuccal cusp tip for molars. Mark <b>lower teeth only</b>. To correct a mistake, choose the same number and click again.</li>
+    <li>With three or more marked, press <span class="btn primary">Mount</span>. Teeth far apart, such as the last molar, the canine, and an incisor, give the best result.</li>
+    <li>The purple dashed line is the estimated lower arch. Check that it passes through the marked teeth and continues naturally to the other side.</li>
+    <li>If it differs from the patient’s occlusal plane or midline, correct it with the <b>side-to-side tilt, front-to-back tilt, and midline rotation</b> sliders (±15° each). The model turns about the center of the marked teeth.</li>
+  </ol>
+  <table>
+    <tr><th>Teeth in the scan</th><th>Side-to-side tilt</th><th>Front-to-back tilt</th><th>Midline</th></tr>
+    <tr><td>Incisors and canines only</td><td class="num">±2°</td><td class="num">±6°</td><td class="num">±2°</td></tr>
+    <tr><td>Posterior teeth of one side to the opposite canine or premolar</td><td class="num">±2°</td><td class="num">±2°</td><td class="num">±2°</td></tr>
+    <tr><td>Posterior teeth of one side to the incisors (half arch)</td><td class="num">±4°</td><td class="num">±3°</td><td class="num">±2°</td></tr>
+    <tr><td>Posterior teeth of one side to the canine</td><td class="num">±5°</td><td class="num">±3°</td><td class="num">±3°</td></tr>
+    <tr><td>Posterior teeth of one side only</td><td class="num">±7°</td><td class="num">±3°</td><td class="num">±3°</td></tr>
+  </table>
+  <p class="muted">Approximate size of the estimation error, from five full-arch cases that were cut down and compared with their full-arch mounting. The number of cases is small and some were further off (up to 17° of side-to-side tilt with posterior teeth only), so use these as a rough guide. When possible, include the canine and incisors in the scan.</p>
+  <ul>
+    <li><b>Do not take the result at face value when the guiding teeth are not in the scan.</b> If only posterior teeth were scanned, for example, there is no canine guidance, so the mandible closes until the remaining posterior teeth touch. Teeth that separate in reality may appear to touch, and such movements are not labeled.</li>
+    <li>Contacts at MIP are measured where the scans were exported, so they are less affected by the estimated tilt.</li>
+    <li>A scan from the posterior teeth of one side to the opposite premolars counts as most of the arch and is mounted the earlier way. If the midline looks crooked, press <span class="btn">Partial arch</span> and mount it again.</li>
+  </ul>
+
+  <h3 id="m-move"><span class="n">8</span>Mandibular movement</h3>
+  <ul>
+    <li><b>Movement buttons</b> — <span class="btn">Protrusion</span> <span class="btn">Right lateral</span> <span class="btn">Left lateral</span> <span class="btn">Opening (hinge)</span> <span class="btn">Free (pad)</span></li>
+    <li><b>Slider</b> — how far the <b>condyle</b> has moved (mm). In lateral movements this is the travel of the nonworking condyle; for opening it is the rotation about the condylar axis (°). The movement of the incisal point is shown in the readout box. After clicking the slider, you can also move it with the arrow keys. In protrusive and lateral movements each key press moves 0.05 mm, and 0.01 mm within the first 0–0.1 mm of the movement. Opening moves 0.1° per press.</li>
+    <li><b>Free (pad)</b> — press and drag on the pad that appears, and the mandible follows. Up is protrusion, right on the pad is the patient’s right, and left is the patient’s left. The black line is the path of the incisal point.</li>
+    <li><span class="btn">▶ Play</span> moves back and forth automatically · <span class="btn">Return to MIP</span> goes back to the starting position (slightly open if a restoration is high) · <span class="btn">Clear paths</span> erases the movement paths</li>
+  </ul>
+  <table>
+    <tr><th style="width:26%">Guidance</th><th>Meaning</th></tr>
+    <tr><td><b>Tooth guidance</b> <span class="muted">(default)</span></td><td>An articulator with the incisal pin raised. The mandible slides along the tooth contacts.</td></tr>
+    <tr><td><b>Incisal guide table</b></td><td>The guide table leads the mandible instead of the teeth. Sliders set its anterior slope and lateral wings. If magenta dots appear, the tooth models overlap more deeply than allowed in that position — usually because the table is shallower than the tooth guidance.</td></tr>
+    <tr><td><b>Teeth + table</b></td><td>Whichever touches first leads.</td></tr>
+  </table>
+  <table>
+    <tr><th style="width:26%">Contact setting</th><th>Meaning</th><th style="width:19%">Default</th></tr>
+    <tr><td>Penetration tolerance — new contacts, restorations</td><td>Overlap within the scan noise still counts only as touching. Scan surfaces that already overlapped at MIP may overlap up to the largest of this value and the allowances of the two surfaces, so this value matters mainly when surfaces without an allowance meet and when a restoration is involved (at MIP and during movement). It is also the threshold for “High restoration”.</td><td class="num">0.05 mm</td></tr>
+    <tr><td>Gap counted as contact</td><td>A gap of this size or smaller is counted as contact and marked with a red dot.</td><td class="num">0.05 mm</td></tr>
+    <tr><td>Posterior region starts — behind incisal point</td><td>Everything farther back from the incisal point than this counts as posterior. The findings in the readout box and the disclusion graph use this boundary. The program does not identify individual teeth, so it may differ from the actual canine–premolar boundary.</td><td class="num">9 mm</td></tr>
+    <tr><td>Near-contacts as yellow dots</td><td>When on, areas within 0.3 mm are also shown, as yellow dots.</td><td class="num">off</td></tr>
+  </table>
+
+  <h3 id="m-paper"><span class="n">9</span>Virtual articulating paper</h3>
+  <ul>
+    <li><span class="btn primary">Record</span> — moves the mandible in protrusion, then right and left laterotrusion, up to 6 mm at the incisal point, and marks every contact in the color of that movement. MIP marks are added last.</li>
+    <li>Colors: <span class="dot" style="background:#1d1c1a"></span>MIP <span class="dot" style="background:var(--pro)"></span>protrusion <span class="dot" style="background:var(--r)"></span>right lateral <span class="dot" style="background:var(--l)"></span>left lateral. Turn each movement on or off with the checkboxes below.</li>
+    <li><b>Current contacts and overlaps (live red dots)</b> (on by default) — separate from the paper marks, this turns on or off the <span class="dot" style="background:var(--red)"></span>red dots (<span class="dot" style="background:var(--mag)"></span>magenta where penetration is deep) drawn wherever the teeth touch or overlap in the current position. At MIP the whole area where the scans overlap is covered in red and hides the other marks, so turn this off when reading the paper marks. It hides only the dots; the contact calculation and the numbers in the readout box do not change. The yellow near-contact dots are turned on and off separately under <a href="#m-move">[Mandibular movement]</a>. You can use it without recording, too.</li>
+    <li>When the recording ends, a summary tells you for each movement from how many mm of incisal movement the posterior teeth stay apart without touching again (“clear from the start”, “in contact at the end”, and so on).</li>
+    <li><b>Proximity map</b> (shown when checked) — colors the <b>closest approach</b> of the upper and lower surfaces during the recording in bands: <span class="dot" style="background:#78149a"></span>within 0.05 mm <span class="dot" style="background:#d62020"></span>within 0.1 mm <span class="dot" style="background:#f0961e"></span>within 0.3 mm <span class="dot" style="background:#f5dc3c"></span>within 0.5 mm. The paper marks show where the teeth <i>touched</i>; the proximity map shows where they <i>came close</i>. You can regard these as places that might touch if the occlusion changed slightly, but the map does not predict contact under hard clenching or future wear. If the paper marks cover the bands, turn the movements off. The summary also gives the area of each band (projected on the occlusal plane). Four buttons appear below the checkbox (<span class="btn">within 0.05 mm</span> <span class="btn">within 0.1 mm</span> <span class="btn">within 0.3 mm</span> <span class="btn">within 0.5 mm</span>): only gaps up to the one you choose are colored, so you can start with the narrowest band and widen it step by step (all four at first). You do not need to record again when you change it, and the areas in the summary always cover all four.
+      <ul>
+        <li>This is not a wear-facet finder. The wider the band, the more unworn surface it includes. In one case where the facets had been marked by hand, the facets made up 74% of the purple band (within 0.05 mm), 61% of the red band, 54% of the orange band, and 44% of the yellow band — figures from a single case.</li>
+        <li>Old facets that have moved away from the present opposing teeth (because the opposing tooth or the canine guidance has changed) do not appear.</li>
+        <li>If the scans were aligned in a position more open than the actual bite, the gaps read larger and the shape of the bands changes. In the single case above, changing the condylar inclination or Bennett angle made little difference to the bands.</li>
+      </ul>
+    </li>
+    <li>If you change a setting after recording, “Settings have changed — please record again” appears. Click <span class="btn primary">Record again</span>. <span class="btn">Clear</span> erases all marks.</li>
+  </ul>
+
+  <h3 id="m-ref"><span class="n">10</span>Make a reference STL <span class="muted" style="font-weight:400;font-size:14px">(2.0 beta 6, test feature)</span></h3>
+  <p>From a finished restoration design, this makes an STL that <b>keeps the MIP contacts and removes only the posterior interferences</b>. Overlay it on the original design in 3Shape or exocad to see where to adjust and by how much.</p>
+  <ul>
+    <li><b>Removed</b>: posterior contacts in protrusion, nonworking-side posterior contacts, and working-side molar contacts. <b>Kept</b>: MIP contacts and working-side premolar contacts. Incisors, canines, margins and intaglio surfaces are not touched, and neither are scan files (preparations and antagonists).</li>
+  </ul>
+  <ol class="steps">
+    <li><span class="btn">1. Check tooth boundaries…</span> — red lines show where canine, premolars and molars are divided. <b>Check both the lower and the upper jaw</b>; if the lines lie between teeth, click <span class="btn primary">Done</span>. If a line is off, choose the button for that boundary below and click between the two teeth on the model. With missing or crowded teeth the automatic lines can be off by one tooth, and the wrong teeth would then be trimmed, so please always check before making the STL.</li>
+    <li>Set <b>Clearance to leave during movement</b> (0.1 mm at first) and click <span class="btn primary">2. Make reference STL</span>. It takes about 20 seconds to a minute.</li>
+    <li>The model shows <span class="dot" style="background:#e8761e"></span>orange–red dots (removed areas, redder is deeper), <span class="dot" style="background:#145adc"></span>blue dots (MIP contacts kept) and <span class="dot" style="background:#8c14aa"></span>purple dots (spots that touch first at MIP). The tables list the removed depth by region and the movement at which the unwanted contacts end, measured again on the finished STL.</li>
+    <li>Switch between <span class="btn">Original</span> and <span class="btn">Reference STL</span>, move the mandible, and compare them with <a href="#m-paper">[Virtual articulating paper]</a> and <a href="#m-section">[Cross-section]</a>.</li>
+    <li><span class="btn primary">3. Save STL (zip)</span> — saves one zip in your Downloads folder. Unzip it and import the files into 3Shape or exocad; they line up with the original design. In 3Shape, load them as additional scans; in exocad, use Add/Remove Mesh in expert mode. Menu names may differ between versions. The position in exocad has not yet been checked, so confirm it first. Files starting with <code>REF_</code> are the reference STLs, and files starting with <code>MARK_</code> show the removed areas and contacts. The original file names are not written into the new file names or the STLs.</li>
+  </ol>
+  <div class="callout info">
+    <b>Good to know</b>
+    <ul>
+      <li>Some posterior contact remains during the first part of the movement (up to 1.4 mm in the sample case). Cutting steeply around a contact would leave it standing up like a pimple, so only as much is removed as keeps the surface smooth.</li>
+      <li>Contacts designed to overlap the opposing tooth slightly are taken as intentional; that amount of overlap is not counted as interference.</li>
+      <li>Contacts between natural teeth, with no restoration involved, are left alone, and the mandible is assumed to follow them.</li>
+      <li>Where the restoration is thin, material is removed only down to a thickness of 0.5 mm. If this limited the trimming anywhere, a note appears below the results.</li>
+      <li>Spots that touch first at MIP are only marked, not corrected. Please adjust the MIP occlusion in the design itself.</li>
+      <li>Directions for which the guiding incisors and canines are not in the scan are skipped, because interferences cannot be judged there.</li>
+      <li>The calculation uses average-value movements, which may differ from the patient’s own. <b>Do not manufacture a restoration directly from this STL</b>; use it only as a reference for adjusting the design.</li>
+    </ul>
+  </div>
+
+  <h3 id="m-section"><span class="n">11</span>Cross-section</h3>
+  <p>Cuts both arches with a plane and draws the outlines in a small window. <b>The plane is fixed to the upper arch</b>, so when you move the mandible or press <span class="btn">▶ Play</span>, the section and its contacts change live at the same place. Turn it on and off with the <span class="btn">Cross-section</span> button above the 3D view.</p>
+  <ul>
+    <li><b>Choosing where to cut</b> — <span class="btn">Sagittal</span> cuts front to back along the midline; <span class="btn">Frontal</span> cuts side to side through the posterior teeth. Press <span class="btn">Click a tooth for a buccolingual cut</span> and click a tooth to cut that tooth buccolingually. In that case, contacts and gaps are counted only inside the round plane shown in the 3D view.</li>
+    <li><b>Moving the plane</b> — in the 3D view, drag the <span class="dot" style="background:#1b3fd6"></span>blue handle to slide the plane and the <span class="dot" style="background:var(--red)"></span>red handles to turn or tilt it. You can also use <b>Plane position</b> below the drawing and <b>Plane direction</b> and <b>Plane tilt</b> in the panel. The handles cannot be dragged while you are looking straight at the plane; rotate the view a little or use the sliders.</li>
+    <li><b>The section window</b> — zoom with the wheel, drag to pan, and press <span class="btn">Fit</span> (or double-click) to reset. Drag the title bar to move the window and its lower-right corner to resize it.</li>
+    <li><b>The line above the drawing</b> — the number of contacts when the arches touch, or the <b>minimum gap</b> and its location (dotted line) when they do not. It is measured the same way as in the readout box, perpendicular to the occlusal plane, so on inclined surfaces it reads larger than the true shortest distance.</li>
+    <li><b>Outlines that overlap at MIP</b> — this is the depth by which the scans themselves overlap. The app treats it as a scan allowance and counts it as contact, not penetration. Where there is an allowance, the minimum gap is followed by its two parts, for example <code>(between outlines 0.12 + scan allowance 0.30)</code>.</li>
+    <li><b>Keep a faint outline of the mandible’s starting position</b> (on by default) — lets you compare how far, and in which direction, the mandible has moved.</li>
+    <li><b>Cut the 3D models too</b> — also cuts the models and the articulator body in the 3D view so you can see inside. <b>Cut away the other side</b> changes which side is kept. This affects only the display, not the contact calculation.</li>
+  </ul>
+
+  <h3 id="m-measure"><span class="n">12</span>Measure distance</h3>
+  <ul>
+    <li>Press <span class="btn">Measure distance</span> and click <b>two points</b> in turn to get the straight-line distance (mm). You can click on the models in the 3D view or in the cross-section drawing, where points snap to the nearest outline. Measure as many as you like; to finish, press <span class="btn">Measure distance</span> again or Esc.</li>
+    <li><b>Each point stays attached to the arch you clicked.</b> With one point on each arch, the distance updates as the mandible moves.</li>
+    <li>The list in the panel also splits each distance into <b>vertical</b> and <b>horizontal</b> parts relative to the occlusal plane. One point on an upper and one on a lower central incisal edge gives an estimate of overbite and overjet.</li>
+    <li>Measurements more than 0.5 mm away from the section plane appear only in the 3D view, not in the drawing.</li>
+  </ul>
+
+  <h3 id="m-show"><span class="n">13</span>Display</h3>
+  <ul>
+    <li>Show upper · Show lower</li>
+    <li><b>Upper opacity · Lower opacity</b> — reduce the upper to see through it and view the marks on the lower from above; reduce the lower to view the marks on the upper from below. This changes only the display, not the contact calculation.</li>
+    <li>Show articulator (condyles, condylar paths, incisal pin) · Show occlusal plane · Show landmarks</li>
+    <li><b>Show articulator body</b> — draws the frames, the arms or posts up to the condyles, the adjustment housings, mounting plates and plaster, and the incisal pin and table, so the casts appear mounted on an articulator. It is a classic twin-post design with black posts and brass-colored adjusters, not modeled on any particular product.
+      <ul>
+        <li><b>It is decorative.</b> Only the condyle positions follow the calculated values; the other dimensions were estimated from photographs. It has no effect on the contacts or movements, and settings cannot be read from its scales or adjusters.</li>
+        <li>Because this program fixes the upper and moves the mandible, the lower frame moves with the mandible (the opposite of the many real articulators on which the upper member is moved).</li>
+        <li>With the body on, the thin marker pin and the translucent plates above the condyles are hidden and the body’s own incisal pin is shown instead (with the guide table, the marker pin stays). From the front, the pin becomes translucent so it does not hide the anterior teeth. In the occlusal views, the frame of the hidden jaw is hidden too.</li>
+        <li>If it gets in the way, uncheck it. The condyle balls, condylar paths, and marker pin remain.</li>
+      </ul>
+    </li>
+    <li><b>Show movement paths</b> — leaves a line along the path traveled (black = incisal point, blue = right condyle, orange = left condyle).</li>
+  </ul>
+
+  <h3 id="m-limit"><span class="n">14</span>Method and limitations</h3>
+  <ul>
+    <li><b>This is an average-value mounting.</b> It does not use measurements of this patient (facebow, condylar path records), so read the results as “what would happen on an average articulator”. Before adjusting a restoration or a tooth, confirm the contacts and movements intraorally.</li>
+    <li><b>Partial-arch mounting</b> fits the marked teeth to an average arch (mean of 7 full-arch cases) to fill in the missing part. Position and midline come from the marked points, and the tilt of the occlusal plane from the occluding surfaces. The other side is an average, not this patient’s actual arch.</li>
+    <li><b>Bite scans</b> are not used in the contact calculation, and the upper and lower keep the CAD alignment. The realignment for comparison is a rigid fit (point-to-plane ICP) that minimizes the distance between the bite-scan surfaces and the jaw scans. Because one bite scan contains both upper and lower surfaces, each surface is assigned to the nearer jaw, and areas where the two distances are similar (where cusps overlap) are excluded. It cannot correct distortion of the scans themselves (such as warping of a full-arch scan).</li>
+    <li>The upper is fixed and only the mandible moves. The condyles follow their set paths, and the remaining rotation is found by closing until the teeth first touch (with table guidance, until the incisal pin touches the guide table). With tooth guidance, this is like moving the mandible by hand on an articulator with the pin raised.</li>
+    <li><b>Scan overlap at MIP = allowance</b>: the depth by which the scans overlap at MIP is stored cell by cell, and both the upper and lower surfaces carry that allowance as they move. As a result, surfaces that overlapped at MIP may still overlap up to that depth during movement.</li>
+    <li><b>Restorations and the allowance</b>: contact involving a restoration gets no allowance, either at MIP or during movement — only the penetration tolerance. The allowance is used only when two scan surfaces meet. In cases where the scans overlap deeply, the mandible may therefore open by that much at the moment an opposing scan surface passes onto a restoration, and contact on the restoration may be overstated.</li>
+    <li>The gap is measured perpendicular to the occlusal plane (0.1 mm grid), so on inclined surfaces it reads larger than the true shortest distance, and the steeper the surface, the greater the difference. The 0.1 mm is the spacing of the measuring points, not the accuracy of the measurement.</li>
+    <li>If a scan is mirrored, right and left will be reversed.</li>
+  </ul>
+</section>
+
+<!-- ───────────────────────── 5 ───────────────────────── -->
+<section id="colors">
+  <h2>5. Reading the colors</h2>
+  <table>
+    <tr><th style="width:30%">Color</th><th>Meaning</th></tr>
+    <tr><td><span class="dot" style="background:var(--red)"></span>Red dots</td><td>Contact — the gap is within the contact threshold (live, as the jaw moves). For scan surfaces that overlapped at MIP, the allowance is taken into account. If they get in the way, turn off <b>Current contacts and overlaps</b> in <a href="#m-paper">[Virtual articulating paper]</a>.</td></tr>
+    <tr><td><span class="dot" style="background:var(--amb)"></span>Yellow dots</td><td>Near-contact — within 0.3 mm (only when turned on)</td></tr>
+    <tr><td><span class="dot" style="background:var(--mag)"></span>Magenta dots</td><td>Interference — the models overlap more deeply than allowed (this may also come from scan artifacts or alignment)</td></tr>
+    <tr><td><span class="dot" style="background:#1d1c1a"></span><span class="dot" style="background:var(--pro)"></span><span class="dot" style="background:var(--r)"></span><span class="dot" style="background:var(--l)"></span>Marks</td><td>Virtual articulating paper — MIP · protrusion · right lateral · left lateral</td></tr>
+    <tr><td><span class="dot" style="background:#78149a"></span><span class="dot" style="background:#d62020"></span><span class="dot" style="background:#f0961e"></span><span class="dot" style="background:#f5dc3c"></span>Bands</td><td>Proximity map — closest approach during movement within 0.05 · 0.1 · 0.3 · 0.5 mm (only when checked in Virtual articulating paper)</td></tr>
+    <tr><td><span class="dot" style="background:var(--r)"></span>Blue / <span class="dot" style="background:var(--l)"></span>orange</td><td>The patient’s <b>right / left</b> — condyle balls, condylar movement traces, landmarks, and graph curves all follow this rule.</td></tr>
+    <tr><td><span class="dot" style="background:#3b3a36"></span><span class="dot" style="background:#2a78d6"></span>Section lines</td><td>In the cross-section drawing, <b>black = upper and blue = lower</b>; pale blue = the mandible at start, red = contact. This is the one place where blue means the lower arch rather than the patient’s right.</td></tr>
+  </table>
+  <p class="note">Colors used by <b>Overlay bite scans</b> — distance from the bite-scan surface to the nearest upper or lower scan surface.</p>
+  <table>
+    <tr><th style="width:30%">Color</th><th>Meaning</th></tr>
+    <tr><td><span class="dot" style="background:#1d9a4e"></span>Green</td><td>within 0.1 mm — good fit</td></tr>
+    <tr><td><span class="dot" style="background:var(--amb)"></span>Yellow</td><td>within 0.25 mm</td></tr>
+    <tr><td><span class="dot" style="background:var(--red)"></span>Red</td><td>within 0.5 mm — poorer fit</td></tr>
+    <tr><td><span class="dot" style="background:#b9b5ab"></span>Gray</td><td>farther than 0.5 mm — usually surfaces that are not on the jaw scans (cheek, lip, edge of the gingiva)</td></tr>
+  </table>
+</section>
+
+<!-- ───────────────────────── 6 ───────────────────────── -->
+<section id="trouble">
+  <h2>6. Troubleshooting</h2>
+  <dl class="faq">
+    <dt>I clicked [Open folder…] but no window appears.</dt>
+    <dd>Wait about 10 seconds. If it still does not appear, it may be hidden behind another window — try minimizing the browser for a moment.</dd>
+    <dt>“Both an upper and a lower model are needed” / “There are no STL or PLY files in this folder”</dt>
+    <dd>Check that the upper and lower files are directly inside the folder. Files in subfolders are not read.</dd>
+    <dt>The upper and lower are swapped.</dt>
+    <dd>Change the box on the right of that file in the <a href="#m-model">[Models]</a> list.</dd>
+    <dt>A scan was taken for a restoration (or the other way round).</dt>
+    <dd>This can happen when the name does not follow the rules above. In the <a href="#m-model">[Models]</a> list, set the box of that file correctly, e.g. <b>Upper scan</b> or <b>Upper resto.</b></dd>
+    <dt>A bite scan was classified as an upper or lower model (or the other way round).</dt>
+    <dd>Without <code>bite</code> in its name, a file is not recognized as a bite scan. Set its box to <b>Bite</b> in <a href="#m-model">[Models]</a> (or, in the opposite case, to Upper or Lower). If a bite scan is left as upper or lower, the opposing-jaw surfaces it contains enter the contact calculation and the occlusion will be badly wrong.</dd>
+    <dt>“The bite scans barely touch these upper and lower scans”</dt>
+    <dd>The bite scans and jaw scans may have been exported in different coordinate systems (for example, jaws scanned on different days). Check that the files were exported together from the same case. Even then, the exported coordinates are used as they are.</dd>
+    <dt>The mandible stays slightly open even after [Return to MIP].</dt>
+    <dd>Check two things first. ① If <b style="color:var(--warn)">⚠ High restoration</b> is shown in the mounting section, a restoration is touching first and the mandible has opened. Look at the red dots on the restoration, and also check that a scan file has not been treated as a restoration because of its name. ② If <a href="#m-mount">[MIP = fixed at the scan alignment]</a> is off and the scans overlap more deeply than the penetration tolerance, the mandible is opened until the first contact.</dd>
+    <dt>“Landmarks could not be detected automatically” — or the points are in the wrong places.</dt>
+    <dd>Mark them with <a href="#m-mount">[Pick manually (3 points)]</a>. The button also works when automatic detection has failed, and the order to click is shown at the top of the view.</dd>
+    <dt>Only one side (or only the front) was scanned.</dt>
+    <dd>Use <a href="#m-part">[Partial arch]</a> and mark at least three lower teeth to mount the case.</dd>
+    <dt>“Right and left tooth numbers seem to be swapped” / “The marked positions do not match the tooth numbers”</dt>
+    <dd>The arrangement of the marked points does not fit the tooth numbers. Check the numbers and mark them again, and check in <a href="#m-model">[Models]</a> that upper and lower are not reversed. With posterior teeth only, swapped sides may not be detected, so check that the purple dashed line continues to the correct side.</dd>
+    <dt>The screen is blank and nothing is drawn.</dt>
+    <dd>Reload the page (F5). If it stays blank, try another up-to-date browser such as Chrome or Edge.</dd>
+    <dt>“The articulator program is not running” — or the browser says the site cannot be reached.</dt>
+    <dd>The program has shut down (this often happens when all articulator tabs were closed and you return to an old one). Close that tab and start the program again.</dd>
+    <dt>How can I tell whether the program is running, and how do I stop it?</dt>
+    <dd>It runs as long as an articulator tab is open, and shuts itself down a few seconds after the last one is closed, so there is nothing to stop. If you want to end it yourself, end <b>VirtualArticulator_2.0beta6</b> in Task Manager.</dd>
+    <dt>I started it and nothing happens.</dt>
+    <dd>The browser takes a few seconds to open (20–30 seconds the first time you run a newly received exe, because of the antivirus check). If the program cannot start, a message tells you why.</dd>
+  </dl>
+</section>
+
+<section id="license">
+  <h2>7. Copyright and terms of use</h2>
+  <p><b>© 2026 Gyuhyong Lee</b></p>
+  <p>Free to use for clinical and educational purposes, and free to share with others in its original, unmodified form. It may not be sold, or distributed in modified form, without the permission of the copyright holder.</p>
+  <p>Made with the help of Claude and GPT</p>
+  <p class="note">3Shape, exocad and other product names are trademarks of their respective owners. This program is not affiliated with those companies.</p>
+  <p>3D display uses three.js. The terms above do not apply to three.js, which is provided under the MIT License below.</p>
+  <pre lang="en" style="white-space:pre-wrap;font-size:12px;line-height:1.5">The MIT License
+
+Copyright © 2010-2023 three.js authors
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the &quot;Software&quot;), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in
+all copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED &quot;AS IS&quot;, WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
+THE SOFTWARE.</pre>
+</section>
+
+<footer>© 2026 Gyuhyong Lee · Virtual Articulator · User Manual, short edition (2026-12-15)</footer>
+</main>
+</body>
+</html>

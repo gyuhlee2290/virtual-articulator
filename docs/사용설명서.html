@@ -1,0 +1,590 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>가상 교합기 사용 설명서</title>
+<style>
+:root{
+  --bg:#f3f2ee; --panel:#ffffff; --ink:#1d1c1a; --ink2:#52514e; --muted:#8a877f; --line:#e3e0d9; --soft:#f6f5f2;
+  --accent:#2a78d6; --accent-weak:#e6f0fb; --warn:#b4471b; --warn-weak:#fdf0e9; --ok:#1d7a3e;
+  --r:#2a78d6; --l:#eb6834; --pro:#008300; --red:#d62020; --amb:#e8b100; --mag:#b0129e;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);
+  font:15px/1.7 "Pretendard","Malgun Gothic","Apple SD Gothic Neo",system-ui,sans-serif}
+main{max-width:880px;margin:0 auto;padding:28px 16px 80px}
+header{margin-bottom:20px}
+header h1{font-size:26px;margin:0 0 4px;letter-spacing:-.01em}
+header .sub{color:var(--ink2)}
+header .meta{color:var(--muted);font-size:13px;margin-top:6px}
+nav.toc{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:12px 18px;margin:18px 0 26px;font-size:14px}
+nav.toc b{display:block;margin-bottom:4px}
+nav.toc ol{margin:0;padding-left:20px;columns:2;column-gap:28px}
+nav.toc a{color:var(--accent);text-decoration:none}
+nav.toc a:hover{text-decoration:underline}
+section{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:6px 24px 18px;margin:0 0 18px}
+h2{font-size:20px;margin:18px 0 10px;padding-bottom:6px;border-bottom:1px solid var(--line)}
+h3{font-size:16px;margin:20px 0 6px;display:flex;align-items:center;gap:8px}
+p{margin:6px 0}
+ul,ol{margin:6px 0;padding-left:22px}
+li{margin:3px 0}
+.btn{display:inline-block;border:1px solid var(--line);background:var(--soft);border-radius:6px;padding:0 7px;font-size:13.5px;line-height:1.6;white-space:nowrap}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:#fff}
+code,.file{font-family:inherit;background:var(--soft);border:1px solid var(--line);border-radius:5px;padding:0 5px;font-size:14px;white-space:nowrap}
+.n{display:inline-flex;align-items:center;justify-content:center;flex:none;width:22px;height:22px;border-radius:50%;
+  background:var(--ink);color:#fff;font-size:12.5px;font-weight:700;line-height:1}
+.note{color:var(--ink2);font-size:14px}
+.muted{color:var(--muted)}
+.callout{border-radius:10px;padding:10px 14px;margin:12px 0;font-size:14.5px}
+.callout.time{background:var(--warn-weak);border:1px solid #f1d3c3}
+.callout.time b:first-child{color:var(--warn)}
+.callout.info{background:var(--accent-weak);border:1px solid #cfe0f5}
+.cards{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:10px 0}
+.card{border:1px solid var(--line);border-radius:10px;padding:10px 14px;background:var(--soft)}
+.card .fn{font-weight:700;font-size:15.5px}
+.card p{font-size:14px;margin:4px 0 0}
+table{border-collapse:collapse;width:100%;margin:8px 0;font-size:14px}
+th,td{border-bottom:1px solid var(--line);padding:6px 8px;text-align:left;vertical-align:top}
+th{color:var(--ink2);font-weight:600;background:var(--soft)}
+td.num{white-space:nowrap;font-variant-numeric:tabular-nums}
+.dot{display:inline-block;width:11px;height:11px;border-radius:50%;vertical-align:-1px;margin-right:4px;border:1px solid #0002}
+.steps{counter-reset:s;list-style:none;padding-left:0}
+.steps li{counter-increment:s;position:relative;padding-left:32px;margin:7px 0}
+.steps li::before{content:counter(s);position:absolute;left:0;top:2px;width:22px;height:22px;border-radius:50%;background:var(--accent);color:#fff;
+  font-size:12.5px;font-weight:700;display:flex;align-items:center;justify-content:center}
+
+/* 화면 배치도 */
+.mock{display:grid;grid-template-columns:1fr 210px;border:1px solid #c9c5bb;border-radius:10px;overflow:hidden;margin:12px 0 6px;font-size:12.5px;line-height:1.4;background:var(--bg)}
+.mv{position:relative;min-height:330px}
+.mv .tag{position:absolute;background:#fff;border:1px solid var(--line);border-radius:7px;padding:5px 8px;display:flex;gap:6px;align-items:flex-start;box-shadow:0 1px 4px #0000000d}
+.mv .viewbar{left:8px;top:8px;right:8px;flex-wrap:wrap}
+.mv .hud{left:8px;top:58px;width:170px}
+.mv .legend{right:8px;top:58px}
+.mv .scene{position:absolute;left:50%;top:52%;transform:translate(-50%,-50%);color:var(--muted);text-align:center;font-size:13px}
+.mv .scene svg{display:block;margin:0 auto 4px}
+.mv .drawer{left:0;right:0;bottom:0;border-radius:0;border-width:1px 0 0;box-shadow:none;background:#fffffff2}
+.mp{background:#fff;border-left:1px solid var(--line);padding:8px}
+.mp .row{display:flex;gap:6px;align-items:center;padding:6px 4px;border-bottom:1px solid var(--line)}
+.mp .row:last-child{border-bottom:0}
+.mp .row.title{font-weight:700;font-size:12px;border-bottom:0;padding-bottom:2px}
+.mp .fold{color:var(--muted);font-size:11.5px;margin-left:auto}
+.caption{font-size:13px;color:var(--muted);margin-bottom:6px}
+
+figure.axis{margin:12px 0;display:grid;grid-template-columns:minmax(0,360px) 1fr;gap:16px;align-items:center}
+figure.axis svg{width:100%;height:auto;background:#fff;border:1px solid var(--line);border-radius:8px}
+figure.axis svg text{font-family:inherit;font-size:10.5px;fill:var(--muted)}
+figure.axis figcaption{font-size:14px;color:var(--ink2)}
+
+.faq dt{font-weight:700;margin-top:12px}
+.faq dd{margin:2px 0 0 0;color:var(--ink2)}
+footer{color:var(--muted);font-size:13px;text-align:center;margin-top:26px}
+
+@media (max-width:640px){
+  body{font-size:14.5px}
+  section{padding:4px 16px 14px}
+  nav.toc ol{columns:1}
+  .cards{grid-template-columns:1fr}
+  .mock{grid-template-columns:1fr}
+  .mp{border-left:0;border-top:1px solid var(--line)}
+  figure.axis{grid-template-columns:1fr}
+  table{font-size:13px}
+}
+@media print{
+  body{background:#fff}
+  section{break-inside:avoid-page;border-color:#ccc}
+  nav.toc{display:none}
+}
+</style>
+</head>
+<body>
+<main>
+
+<header>
+  <h1>가상 교합기 사용 설명서</h1>
+  <div class="sub">상·하악 스캔(STL·PLY)을 평균치 교합기에 올려, 하악을 움직이며 어디가 닿고 어디가 떨어지는지 보는 프로그램입니다.</div>
+  <div class="meta"><b>2.0 beta 6 (시험판) · 2026-12-25 · <a href="#m-ref">참고 STL 만들기</a> 추가, 메뉴를 접은 채 시작, exocad 파일 이름 인식, 새 판 알림</b><br>간단판 · 2026-10-14 (10-19 바이트스캔 처리·교두감합위 고정 추가 · 12-13 근접 지도·교합기 몸체·닫기·캡처하기·사용설명서 버튼·근접 지도 단계 고르기 추가, 검은 창 없이 실행, exe 이름 VirtualArticulator, Rust 판 VirtualArticulatorRust.exe, 인터넷 없이 실행 · 12-15 지금 닿는·겹친 곳 켜고 끄기, 한국어/English/日本語 고르기) · 환자 파일은 이 PC 안에서만 읽고, 어디로도 보내지 않습니다.</div>
+</header>
+
+<nav class="toc">
+  <b>차례</b>
+  <ol>
+    <li><a href="#start">시작하기</a></li>
+    <li><a href="#first">처음 써 보는 순서</a></li>
+    <li><a href="#layout">화면 한눈에 보기</a></li>
+    <li><a href="#menus">부분별 설명</a></li>
+    <li><a href="#colors">색 읽는 법</a></li>
+    <li><a href="#trouble">막힐 때</a></li>
+    <li><a href="#license">저작권과 사용 조건</a></li>
+  </ol>
+</nav>
+
+<!-- ───────────────────────── 1 ───────────────────────── -->
+<section id="start">
+  <h2>1. 시작하기</h2>
+
+  <h3>준비: 증례 폴더 하나</h3>
+  <ul>
+    <li>상악·하악 스캔 파일(STL 또는 PLY)이 <b>폴더 바로 안에</b> 있어야 합니다. 그 안의 하위 폴더에 든 파일은 읽지 않습니다.</li>
+    <li>상악과 하악이 <b>적어도 한 개씩</b> 있어야 합니다. 보철(크라운·임시치아 등) 파일도 같은 폴더에 두면 함께 올라갑니다. 바이트스캔이 아닌 파일은 <b>이름으로 스캔과 보철을 가릅니다</b>(아래 표). 이 구분에 따라 겹침을 다루는 방식이 달라지니, 파일을 연 뒤 <a href="#m-model">[모델]</a> 목록에서 맞게 갈렸는지 먼저 확인하세요.
+      <table>
+        <tr><th style="width:18%"></th><th>스캔으로 보는 이름</th><th>보철로 보는 이름</th></tr>
+        <tr><td><b>3Shape</b></td><td><code>scan</code>이 든 이름 — 예: <code>Upper_PreparationScan.stl</code></td><td>그 밖의 이름</td></tr>
+        <tr><td><b>exocad</b></td><td><code>…-upperjaw.stl</code>, <code>…-lowerjaw.stl</code>, <code>…-antagonist.stl</code>. 함께 있는 <code>…_cad</code> 파일과 증례 이름이 같은 <code>증례.stl</code>, <code>증례-25.stl</code></td><td><code>…_cad.stl</code></td></tr>
+      </table></li>
+    <li>exocad 증례의 <code>-situ</code>(원래 모양)·<code>-gingiva</code>(잇몸)·<code>-marker</code>(스캔바디) 파일은 본 스캔과 겹치므로 <b>체크를 꺼 둔 채</b> 엽니다. <code>-waxup</code>도 같은 턱에 <code>_cad</code> 보철이 있으면 꺼 둡니다. 필요하면 [모델]에서 켜세요. exocad가 STL 대신 OFF 형식으로 저장한 파일은 읽지 못합니다.</li>
+    <li>어느 파일이 상악이고 어느 파일이 하악인지는 프로그램이 알아서 가릅니다. 잘못 갈랐으면 나중에 <a href="#m-model">[모델]</a>에서 바꾸면 됩니다.</li>
+    <li>3Shape처럼 <b>바이트스캔</b>(파일 이름에 <code>Bite</code>가 든 협측 교합 기록, 예: <code>BiteScan</code>·<code>BiteScan2</code>)이 함께 있어도 됩니다. 바이트는 접촉 계산에서 빼고, 상·하악은 <b>3Shape나 exocad가 내보낸 정렬 그대로</b> 씁니다 — <a href="#m-bite">[바이트스캔]</a>.</li>
+  </ul>
+
+  <h3>방법 A — 폴더를 아이콘 위로 끌어다 놓기</h3>
+  <p>탐색기에서 증례 폴더를 마우스로 잡아, 아래 아이콘 <b>위에 떨어뜨리면</b> 그 증례가 바로 열립니다.</p>
+  <div class="cards">
+    <div class="card"><div class="fn">VirtualArticulator_2.0beta6.exe</div><p>이 판은 실행 파일이 하나입니다. 다른 것을 설치할 필요가 없습니다.</p></div>
+  </div>
+
+  <h3>방법 B — 프로그램을 먼저 띄우고 [폴더 열기…]</h3>
+  <ol class="steps">
+    <li><span class="file">VirtualArticulator_2.0beta6.exe</span>를 더블클릭합니다.</li>
+    <li>브라우저에 "가상 교합기" 첫 화면이 뜨면 가운데의 <span class="btn primary">폴더 열기…</span>를 누릅니다(오른쪽 위에도 같은 버튼이 있습니다).</li>
+    <li>폴더 선택 창에서 증례 폴더를 골라 확인합니다.</li>
+  </ol>
+  <div class="callout time">
+    <b>⏱ 폴더 선택 창은 10초쯤 늦게 뜰 수 있습니다.</b><br>
+    화면에 "폴더 선택 창을 여는 중…"이 보이는 동안은 그냥 기다려 주세요. 기다리는 동안에는 버튼이 잠겨 있어서, 여러 번 눌러도 창이 겹쳐 뜨지 않습니다.
+    한참 기다려도 안 보이면 다른 창 뒤에 숨었을 수 있으니, 브라우저 창을 잠깐 내려 보세요.
+    창은 마우스가 있는 모니터에 뜹니다. 두 번째부터는 마지막에 연 폴더의 상위 폴더에서 시작하므로 옆 증례를 고르기 쉽습니다.
+  </div>
+
+  <h3>언어 고르기</h3>
+  <p>오른쪽 패널 맨 위의 <span class="btn">한국어</span> <span class="btn">English</span> <span class="btn">日本語</span> 단추로 고릅니다. 처음에는 브라우저의 언어를 따르고, 한 번 고르면 그 브라우저가 기억합니다. 언어를 바꾸면 화면을 새로 엽니다 — 폴더로 연 증례는 저절로 다시 불러오지만(화면에 끌어다 놓은 파일은 다시 열어야 합니다), 바꾼 설정과 교합지 기록은 처음으로 돌아갑니다. 사용설명서도 고른 언어로 열립니다.</p>
+
+  <h3>열리고 나면</h3>
+  <ul>
+    <li><b>브라우저 창만 뜹니다.</b> 예전에 함께 뜨던 검은 창은 이제 보이지 않습니다(프로그램은 보이지 않는 곳에서 돌고 있습니다). 실행하고 브라우저가 뜨기까지 몇 초 걸리니, 여러 번 누르지 말고 잠깐 기다려 주세요.</li>
+    <li><b>끝낼 때는 브라우저의 교합기 탭(창)을 닫으면 됩니다.</b> 교합기 탭이 모두 닫히면 프로그램도 몇 초 뒤 스스로 꺼집니다. 따로 끌 것이 없습니다.</li>
+    <li>모델을 불러온 뒤 교합평면과 절치점을 자동으로 찾아 교합기에 올립니다. 증례 크기에 따라 몇 초에서 십수 초 걸립니다.</li>
+    <li>브라우저 화면 위로 STL·PLY 파일들을 직접 끌어다 놓아도 열립니다.</li>
+  </ul>
+  <div class="callout info">
+    <b>인터넷 연결이 없어도 됩니다.</b> 3D 그림을 그리는 부품(three.js)까지 프로그램 안에 들어 있습니다(2026-12-13부터). 브라우저만 있으면 되고, 환자 파일은 이 PC 밖으로 나가지 않습니다.<br>
+    <b>새 판 알림</b> — 인터넷이 되면, 시작할 때 xangleonline.com 의 최신 판 번호를 읽어 더 새로운 판이 있을 때만 오른쪽 위에 알려 줍니다. 읽는 것은 판 번호뿐이고 환자 파일이나 증례 이름은 보내지 않습니다. 저절로 설치하지는 않으니 [홈페이지에서 받기]로 직접 받으세요. 시험판은 새 시험판과 정식판을 모두 알립니다.
+  </div>
+</section>
+
+<!-- ───────────────────────── 2 ───────────────────────── -->
+<section id="first">
+  <h2>2. 처음 써 보는 순서 (5분)</h2>
+  <ol class="steps">
+    <li>증례를 엽니다(위 1번). 오른쪽 칸들은 접혀 있으니 제목을 눌러 펼쳐 씁니다.</li>
+    <li>바이트스캔이 있는 증례면 <a href="#m-bite">[바이트스캔]</a> 칸에서 바이트와 상·하악 스캔 사이의 거리와 맞닿은 면의 비율을 봅니다. 3Shape 두 증례에서 거리는 0.10~0.15 mm였습니다 — 참고값이지 합격 기준은 아닙니다.</li>
+    <li>화면 위쪽의 <span class="btn">하악 교합면</span>을 누르고, 점 세 개가 제자리에 있는지 봅니다.
+      <span class="dot" style="background:#1d1c1a"></span>절치점 · <span class="dot" style="background:var(--r)"></span>우측 최후방 구치 · <span class="dot" style="background:var(--l)"></span>좌측 최후방 구치.
+      어긋났으면 <a href="#m-mount">[직접 지정 (3점)]</a>으로 다시 찍습니다. 한쪽이나 앞쪽만 스캔한 증례면 점 대신 치아를 찍는 상자가 먼저 뜹니다 — <a href="#m-part">부분악 마운팅</a>을 보세요.</li>
+    <li>오른쪽 <a href="#m-move">[하악 운동]</a>에서 <span class="btn">우측방</span>을 고르고 슬라이더를 천천히 끌어 봅니다. 왼쪽 위 정보창 맨 아래에 판정이 뜹니다(초록 글씨는 경고할 접촉이 없다는 뜻, 주황 ⚠는 살펴볼 접촉이 있다는 뜻입니다. 이 환자의 교합이 정상인지를 판정하는 것은 아닙니다).</li>
+    <li><a href="#m-paper">[가상 교합지]</a>에서 <span class="btn primary">기록 실행</span>을 누릅니다. 운동별 색 자국이 찍히고, 화면 아래에 구치 이개 그래프가 열립니다.</li>
+    <li>보철을 빼고 지대치끼리 보고 싶으면 <a href="#m-model">[모델]</a>에서 그 파일의 체크를 끄고 다시 기록합니다.</li>
+  </ol>
+</section>
+
+<!-- ───────────────────────── 3 ───────────────────────── -->
+<section id="layout">
+  <h2>3. 화면 한눈에 보기</h2>
+  <div class="caption">번호는 아래 4번 "부분별 설명"의 번호와 같습니다.</div>
+  <div class="mock" role="img" aria-label="화면 배치도: 왼쪽은 3D 화면, 오른쪽은 설정 패널">
+    <div class="mv">
+      <div class="tag viewbar"><span class="n">1</span><span>시점 버튼(정면·측면·교합면 등) · 단면 보기 · 거리 재기 · 캡처하기</span></div>
+      <div class="tag hud"><span class="n">2</span><span>정보창<br><span class="muted">운동량 · 과두 이동 · 부위별 간극 · 판정</span></span></div>
+      <div class="tag legend"><span>교합지 범례<br><span class="muted">(기록 뒤에)</span></span></div>
+      <div class="scene">
+        <svg width="150" height="78" viewBox="0 0 150 78" aria-hidden="true">
+          <path d="M20 30 Q75 -6 130 30" fill="none" stroke="#c9bfae" stroke-width="12" stroke-linecap="round"/>
+          <path d="M24 50 Q75 18 126 50" fill="none" stroke="#bfb6a6" stroke-width="12" stroke-linecap="round"/>
+          <circle cx="12" cy="66" r="6" fill="var(--r)"/><circle cx="138" cy="66" r="6" fill="var(--l)"/>
+        </svg>
+        3D 화면 — 마우스로 돌려 보기
+      </div>
+      <div class="tag drawer"><span class="n">3</span><span>구치 이개 그래프 <span class="muted">(아래에서 올라오는 판 — 오른쪽 아래 [구치 이개 그래프 ▴] 버튼)</span></span></div>
+    </div>
+    <div class="mp">
+      <div class="row title">오른쪽 설정 패널</div>
+      <div class="row"><span class="n">4</span>폴더 열기 · 새 창</div>
+      <div class="row"><span class="n">5</span>모델</div>
+      <div class="row"><span class="n">6</span>바이트스캔<span class="fold">바이트 있을 때</span></div>
+      <div class="row"><span class="n">7</span>마운팅 (평균치)</div>
+      <div class="row"><span class="n">8</span>하악 운동</div>
+      <div class="row"><span class="n">9</span>가상 교합지</div>
+      <div class="row"><span class="n">10</span>참고 STL 만들기</div>
+      <div class="row"><span class="n">11</span>단면 보기</div>
+      <div class="row"><span class="n">12</span>거리 재기</div>
+      <div class="row"><span class="n">13</span>표시</div>
+      <div class="row"><span class="n">14</span>계산 방식과 한계</div>
+    </div>
+  </div>
+  <p class="note">패널의 각 칸은 제목을 누르면 접히고 펼쳐집니다. 처음에는 모두 접혀 있습니다. [바이트스캔]은 바이트스캔이 있는 증례에서만 나타납니다.</p>
+</section>
+
+<!-- ───────────────────────── 4 ───────────────────────── -->
+<section id="menus">
+  <h2>4. 부분별 설명</h2>
+
+  <h3 id="m-view"><span class="n">1</span>3D 화면과 시점 버튼</h3>
+  <ul>
+    <li><b>마우스</b> — 왼쪽 버튼으로 끌면 돌아가고, 오른쪽 버튼으로 끌면 옮겨지고, 휠로 확대·축소합니다.</li>
+    <li><b>시점 버튼</b> — 버튼 한 번에 정해진 방향으로 돌아갑니다. <span class="btn">하악 교합면</span>은 상악을, <span class="btn">상악 교합면</span>은 하악을 잠시 숨깁니다. 다른 시점을 누르면 둘 다 다시 보입니다.</li>
+    <li><b>캡처하기</b> — 시점 버튼 줄의 맨 끝에 있습니다. 누르면 지금 보이는 3D 화면이 그림으로 <b>복사</b>됩니다. 한글·파워포인트·카카오톡·차트 메모처럼 붙여 넣을 곳에서 <b>Ctrl+V</b>를 누르세요.
+      <ul>
+        <li>3D 화면과 그 위의 정보창·범례가 담기고, 구치 이개 그래프·단면 창을 열어 두었거나 잰 거리가 있으면 그것도 함께 담깁니다. 버튼과 오른쪽 설정 패널은 담기지 않습니다. 그래서 <b>증례 폴더 이름(환자 이름)은 그림에 들어가지 않습니다.</b> 다만 구강 스캔 그림 자체도 환자 자료이니, 밖으로 보낼 때는 조심하세요.</li>
+        <li>화면에 보이는 그대로 담기므로, 먼저 원하는 방향·운동 자세로 맞춘 뒤 누르세요. 화면이 크면 1~2초 걸립니다("캡처하는 중…"이 떴다가 "화면을 복사했습니다"로 바뀝니다).</li>
+        <li>브라우저가 복사를 막는 환경에서는 그림 파일(<code>교합기_캡처_날짜_시각.png</code>)로 내려받기 폴더에 대신 저장됩니다.</li>
+      </ul>
+    </li>
+    <li><b>화면 속 교합기</b> — 상악은 고정되어 있고 하악만 움직입니다. 과두는 구슬로 표시됩니다(<span class="dot" style="background:var(--r)"></span>우 R, <span class="dot" style="background:var(--l)"></span>좌 L). 회색 선은 전방 과로, 색 점선은 비작업측 과로, 회색 점선 삼각형은 본윌 삼각입니다. 프레임·기둥·석고 같은 교합기 몸체는 장식이며 <a href="#m-show">[표시]</a>에서 끌 수 있습니다.</li>
+  </ul>
+
+  <h3 id="m-hud"><span class="n">2</span>정보창 (왼쪽 위)</h3>
+  <ul>
+    <li><b>맨 윗줄</b>: 지금 하는 운동과 과두 이동량.</li>
+    <li><b>절치점 이동</b>: 측방 · 전방 · 수직 (mm).</li>
+    <li><b>우 과두 · 좌 과두</b>: 전후 · 상하 · 좌우 이동량. 측방운동 중이면 (작업측)/(비작업측)이 붙습니다.</li>
+    <li><b>우측 구치부 · 좌측 구치부 · 전치·견치부</b>: 그 부위에서 가장 좁은 간극(교합평면에 수직으로 잰 값)입니다. 접촉 표시 기준 이내면 빨간 <b style="color:var(--red)">접촉</b>, 허용치보다 깊이 파고들면 자홍 <b style="color:var(--mag)">침투 (간섭)</b>으로 바뀝니다. 모형끼리 겹쳤다는 뜻이며, 실제 교합간섭인지는 구강 내에서 확인하세요.</li>
+    <li><b>맨 아래 판정</b>:
+      <span style="color:var(--ok);font-weight:700">구치부 이개 — 견치유도</span>,
+      <span style="color:var(--ok);font-weight:700">작업측 구치 접촉 — 군기능(그룹펑션)</span>,
+      <span style="color:var(--warn);font-weight:700">⚠ 비작업측 구치 접촉</span>,
+      <span style="color:var(--warn);font-weight:700">⚠ 전방운동 중 구치 접촉</span> 등.<br>판정은 절치점에서 잰 거리로 나눈 부위의 간극만 보고 붙인 이름입니다. 견치유도인지 군기능(그룹펑션)인지는, 어느 치아가 유도하고 작업측에서 여러 치아가 함께 닿는지 접촉 점을 직접 보고 판단하세요.</li>
+    <li><b>스캔에 없음</b> — 부분악 증례에서 그 부위에 스캔한 치아가 없다는 뜻입니다. 유도할 치아(측방운동은 작업측 견치, 전방운동은 절치)나 작업측 구치부가 스캔에 없으면 그 운동은 견치유도·군기능 같은 판정을 하지 않고, 왜 판정하지 않는지를 적습니다.</li>
+  </ul>
+
+  <h3 id="m-graph"><span class="n">3</span>구치 이개 그래프 (화면 아래)</h3>
+  <p><a href="#m-paper">[가상 교합지]</a>를 기록하면 저절로 열립니다. 닫았다가 다시 보려면 오른쪽 아래 <span class="btn">구치 이개 그래프 ▴</span>를 누릅니다. 전방운동 · 우측방운동 · 좌측방운동, 세 칸으로 나뉩니다.</p>
+  <figure class="axis">
+    <svg viewBox="0 0 340 178" role="img" aria-label="축 읽는 법 예시: 0이 위, 아래로 갈수록 이개량이 큼">
+      <text x="160" y="13" text-anchor="middle">절치점 수평 이동 (mm)</text>
+      <g text-anchor="middle"><text x="40" y="33">0</text><text x="92" y="33">1</text><text x="144" y="33">2</text><text x="196" y="33">3</text><text x="248" y="33">4</text><text x="300" y="33">5</text></g>
+      <line x1="40" x2="300" y1="40" y2="40" stroke="#c9c5bb"/>
+      <line x1="40" x2="300" y1="95" y2="95" stroke="#eeece6"/>
+      <line x1="40" x2="300" y1="150" y2="150" stroke="#eeece6"/>
+      <g text-anchor="end"><text x="34" y="43">0.0</text><text x="34" y="98">1.0</text><text x="34" y="153">2.0</text></g>
+      <line x1="40" x2="300" y1="43" y2="43" stroke="#8a877f" stroke-dasharray="3 3"/>
+      <path d="M40 41 L300 136" fill="none" stroke="var(--r)" stroke-width="2"/>
+      <path d="M40 41 L118 43 L300 118" fill="none" stroke="var(--l)" stroke-width="2"/>
+      <line x1="82" y1="118" x2="80" y2="48" stroke="var(--l)" stroke-width="1" stroke-dasharray="2 2"/>
+      <text x="48" y="131" style="fill:var(--l)">주황이 점선에 붙은 구간 = 구치 접촉</text>
+      <path d="M322 60 L322 140" stroke="#52514e" stroke-width="1.4" marker-end="url(#ah)"/>
+      <defs><marker id="ah" markerWidth="8" markerHeight="8" refX="4" refY="7" orient="auto"><path d="M0 0 L8 0 L4 8 z" fill="#52514e" transform="rotate(-90 4 4)"/></marker></defs>
+      <text x="330" y="100" text-anchor="middle" transform="rotate(90 330 100)" style="fill:#52514e">이개량 커짐</text>
+    </svg>
+    <figcaption>
+      <b>가로축(위)</b> — 하악이 실제로 시작한 자리를 0으로 놓고, 절치점이 수평으로 움직인 거리(mm). 보철이 높아 열린 채 시작하는 증례에서는 그 열린 자리가 0입니다.<br>
+      <b>세로축</b> — 구치부에서 가장 좁은 간극(mm). <b>0이 위에 있고, 아래로 내려갈수록 많이 벌어진 것</b>입니다. 하악이 내려가는 방향과 같게 그렸습니다.<br>
+      <span class="dot" style="background:var(--r)"></span>파랑 = 우측 구치부, <span class="dot" style="background:var(--l)"></span>주황 = 좌측 구치부, 점선 = 접촉 기준.<br>
+      <span class="muted">그림은 읽는 법을 보여 주는 예시입니다.</span>
+    </figcaption>
+  </figure>
+  <ul>
+    <li>곡선 위에 마우스를 올리면 그 지점의 값(우·좌 구치, 전치·견치)이 뜹니다.</li>
+    <li><span class="btn">표로 보기</span>를 누르면 절치점 0.5 · 1 · 2 · 3 mm에서의 간극이 표로 나옵니다.</li>
+    <li>부분악 증례에서는 스캔에 있는 쪽의 곡선만 그립니다. 유도할 치아가 스캔에 없는 운동에는, 실제보다 덜 떨어진 것으로 나올 수 있다는 안내가 붙습니다.</li>
+  </ul>
+
+  <h3 id="m-open"><span class="n">4</span>폴더 열기 · 새 창에서 열기 · 닫기</h3>
+  <ul>
+    <li><span class="btn primary">폴더 열기…</span> — 지금 창에 다른 증례를 엽니다. 앞 증례의 기록은 지워집니다.</li>
+    <li><span class="btn">새 창에서 열기…</span> — 창을 하나 더 띄워 다른 증례를 엽니다. 두 증례를 나란히 비교할 때 씁니다. 새 창이 막히면 주소창 오른쪽의 팝업 차단 표시를 눌러 허용해 주세요.</li>
+    <li><span class="btn">닫기</span> — 지금 증례를 닫고, 모델이 없는 처음 화면으로 돌아갑니다. 기록·궤적·자세도 함께 비워집니다(파일은 그대로 있으니 다시 열면 됩니다). 프로그램이 꺼지는 것은 아닙니다 — 이어서 <span class="btn primary">폴더 열기…</span>로 다른 증례를 열 수 있습니다.</li>
+    <li>버튼 아래 회색 글씨는 지금 열려 있는 증례 폴더의 이름입니다.</li>
+    <li><span class="btn">사용설명서</span> — 패널 맨 위 오른쪽에 있습니다. 누르면 이 설명서가 새 탭에 열립니다. 설명서는 프로그램(exe) 안에도 들어 있어서, exe 하나만 다른 PC로 옮겨도 열립니다. 폴더에 있는 <span class="file">사용설명서.html</span>을 직접 열어도 같은 내용입니다.</li>
+  </ul>
+
+  <h3 id="m-model"><span class="n">5</span>모델</h3>
+  <ul>
+    <li>불러온 파일이 한 줄씩 나옵니다.</li>
+    <li><b>체크 끄기</b> — 그 파일이 화면과 접촉 계산에서 함께 빠집니다. 예를 들어 보철을 빼고 지대치끼리 볼 때 씁니다.</li>
+    <li><b>오른쪽 칸</b>(상악 스캔 · 상악 보철 · 하악 스캔 · 하악 보철 · 바이트) — 자동으로 가른 것이 틀렸을 때 바꿉니다. 바꾸면 바이트가 붙는지와 랜드마크를 다시 잽니다. 이름에 <code>bite</code>가 든 파일은 바이트로 잡고, 나머지는 이름과 놓인 자리로 가릅니다.</li>
+    <li><b>바이트 줄</b> — 앞에 번호(1, 2 …, 이름순)가 붙습니다. 바이트는 상·하악 면이 함께 든 교합 기록이라 접촉 계산에는 넣지 않고, 정렬 확인용으로만 씁니다. 체크하면 화면에 <a href="#m-bite">맞음 색</a>으로 겹쳐 보입니다(처음엔 꺼짐).</li>
+    <li><b>색</b> — 스캔은 회갈색, 보철은 크림색으로 칠합니다. 색 정보가 있는 PLY는 스캔 색 그대로 보입니다. 색 자체는 계산에 영향을 주지 않지만, <b>스캔인지 보철인지는 계산에도 쓰입니다</b> — 보철이 낀 접촉에는 스캔 여분을 적용하지 않습니다.</li>
+  </ul>
+
+  <h3 id="m-bite"><span class="n">6</span>바이트스캔 <span class="muted" style="font-weight:400;font-size:14px">(바이트스캔이 있을 때만)</span></h3>
+  <p><b>상·하악은 CAD(3Shape·exocad)가 내보낸 정렬을 그대로 씁니다.</b> 3Shape는 내보낼 때 이미 바이트로 상·하악을 맞춰 두며, 만든 이가 그 정렬로 보철을 만들어 온 경험에 따라 그렇게 정했습니다(2026-10-19). exocad도 상·하악 스캔을 서로 맞춘 채 저장하도록 정해 두고 있으나, 실제 exocad 증례로는 아직 확인하지 못했습니다. 그 정렬이 구강 내 교합과 맞는지는 증례마다 확인하세요. 바이트스캔은 접촉 계산에서 빼고, 그 정렬에 얼마나 붙는지 확인하거나 비교용으로 다시 맞출 때만 씁니다.</p>
+  <ul>
+    <li><b>바이트별 맞음</b> — 예: <code>바이트 1 · 좌측 — 상악 0.10 · 하악 0.12 mm (맞닿은 면 42% · 34%)</code>. 숫자는 바이트 면에서 그 턱 스캔 면까지의 거리(0.3 mm 안에 붙은 부분만 골라 구한 제곱평균제곱근, RMS)이고, 맞닿은 면은 바이트 면 전체 가운데 그 턱에 그만큼 가까이 붙은 비율입니다(나머지는 반대 턱·잇몸·볼 등이라 100%가 되지 않습니다). 좌측·우측은 바이트가 놓인 쪽입니다. 3Shape 두 증례에서 0.10~0.15 mm였습니다.</li>
+    <li><b>바이트스캔 겹쳐 보기 (맞음 색)</b> — 바이트를 화면에 겹쳐 그리고, 면마다 가장 가까운 상·하악 스캔 면까지 거리로 칠합니다(<a href="#colors">색 읽는 법</a>). 교합면 보기에서는 가려집니다. 바이트는 채득한 자리의 기록이라, 하악을 움직이면 아래쪽은 어긋나 보이는 것이 정상입니다.</li>
+    <li>바이트가 상·하악 스캔에 거의 닿지 않으면(서로 다른 좌표계로 내보낸 파일) 그 사실을 알려 줍니다. 정렬은 그때도 내보낸 좌표 그대로입니다.</li>
+  </ul>
+  <h3 style="font-size:15px">비교용: <span class="btn">바이트로 다시 맞춰 비교…</span></h3>
+  <p>누르면 CAD 정렬은 그대로 둔 채, 바이트를 기준으로 상·하악 스캔을 <b>각각</b> 다시 맞춘 결과를 계산합니다(3~6초). 그 뒤 버튼이 나타나 바꿔 볼 수 있습니다. 보철 파일은 같은 턱의 스캔과 함께 옮겨집니다.</p>
+  <table>
+    <tr><th style="width:30%">버튼</th><th>뜻</th></tr>
+    <tr><td><b>CAD 정렬 (기본)</b></td><td>내보낸 좌표 그대로. 언제든 이것으로 돌아올 수 있습니다.</td></tr>
+    <tr><td><b>바이트 1+2로 재정렬</b></td><td>두 바이트를 함께 써서 다시 맞춘 결과.</td></tr>
+    <tr><td><b>바이트 1만 · 바이트 2만</b></td><td>한쪽 바이트로만 맞춘 결과. 한쪽 바이트로는 반대쪽 구치 위치가 잘 정해지지 않습니다.</td></tr>
+  </table>
+  <ul>
+    <li><b style="color:var(--warn)">덜 맞음</b> — 지금 고른 정렬에서 그 바이트가, 그 바이트만으로 맞췄을 때보다 눈에 띄게 덜 맞는다는 뜻입니다(거리가 그때의 1.4배를 넘거나, 맞닿은 면의 비율이 그때의 60% 아래로 줄어든 경우). 괄호 안에 그 바이트만으로 맞춘 값이 나옵니다.</li>
+    <li><b>CAD 정렬 대비 하악 위치 변화</b> — 재정렬을 골랐을 때 하악(상악 기준)이 하악 절치점·좌우 최후방 구치에서 얼마나 옮겨졌는지(mm). 3Shape 증례에서 0.06~0.24 mm였습니다.</li>
+    <li><b>바이트를 하나씩만 쓰면 …</b> — 바이트 하나씩 맞춘 결과끼리 같은 세 자리에서 얼마나 다른지. 보통 그 바이트가 없는 쪽 구치에서 가장 큽니다.</li>
+    <li>모델 칸에서 상악/하악/바이트를 바꾸면 비교는 지워지고 CAD 정렬로 돌아갑니다.</li>
+  </ul>
+  <div class="callout info">
+    <b>교두감합위에서도 스캔끼리 조금 겹칩니다 — 교합기는 그 자리를 그대로 교두감합위로 씁니다.</b> 바이트는 볼 쪽 면만 담고 있어 교합면끼리의 관계를 직접 보여 주지 못하고, 맞춰 놓은 상·하악 스캔의 교합면은 서로 조금 겹칠 수 있습니다(2026-10 3Shape 두 증례에서 구치부 겹침이 수직으로 0.3~0.5 mm). 이 겹침은 스캔 여분으로 보고 접촉으로만 칩니다 — <a href="#m-mount">[교두감합위 = 스캔 정렬 자리에 고정]</a>. 예전에는 이 겹침 때문에 하악이 절치점에서 1.2~1.9 mm 열린 채 시작했는데, 한 증례는 하악 협측 전정의 얇은 지느러미 같은 스캔 잡티(폭 0.2~0.4 mm, 4~6 mm 솟음)가 상악 교두에 1.85 mm 박혀 있던 탓이었습니다.
+  </div>
+
+  <h3 id="m-mount"><span class="n">7</span>마운팅 (평균치)</h3>
+  <p>모형을 교합기에 어떤 치수로 올릴지 정합니다. 버튼 셋 중 하나를 고르거나, 슬라이더로 직접 맞춥니다(오른쪽 숫자 칸에 바로 입력해도 됩니다).</p>
+  <table>
+    <tr><th style="width:26%">미리 정한 값</th><th>내용</th></tr>
+    <tr><td><b>교과서 평균치</b> <span class="muted">(기본)</span></td><td>본윌 삼각 100 mm 정삼각형 · Balkwill 26° · 과로 30° · Bennett 15°</td></tr>
+    <tr><td><b>CBCT 실측 평균</b></td><td>Maggetti 2015 (n=120): 삼각 변 103 mm · 밑변 100 mm · Balkwill 20° (과로·Bennett은 교과서값)</td></tr>
+    <tr><td><b>측방이동 포함</b></td><td>교과서값에 즉시 측방이동 0.75 mm, Bennett 7.5°</td></tr>
+  </table>
+  <table>
+    <tr><th style="width:26%">슬라이더</th><th>뜻</th><th style="width:19%">범위 · 기본</th></tr>
+    <tr><td>본윌 삼각 변</td><td>절치점에서 과두까지의 거리</td><td class="num">85–120 · 100 mm</td></tr>
+    <tr><td>과두간 거리</td><td>좌우 과두 사이 거리(삼각형 밑변)</td><td class="num">80–125 · 100 mm</td></tr>
+    <tr><td>Balkwill 각</td><td>교합평면과 본윌 삼각이 이루는 각</td><td class="num">5–35 · 26°</td></tr>
+    <tr><td>시상 과로경사각</td><td>과두가 앞으로 나가며 내려가는 경사. <b>교합평면 기준</b>입니다. FH 기준 값을 쓸 때는, 교합평면이 앞으로 갈수록 FH보다 내려가는 보통의 경우 두 평면 사이 각만큼 <b>빼서</b> 넣으세요(반대로 올라가 있으면 더합니다).</td><td class="num">0–60 · 30°</td></tr>
+    <tr><td>Bennett 각</td><td>위에서 보았을 때(수평면), 측방운동에서 비작업측 과두가 지나는 길이 시상면과 이루는 각. 점진 측방이동의 방향을 정합니다.</td><td class="num">0–30 · 15°</td></tr>
+    <tr><td>즉시 측방이동 (ISS)</td><td>측방운동 첫머리에 하악 전체가 작업측으로 곧바로 미끄러지는 양</td><td class="num">0–2 · 0 mm</td></tr>
+  </table>
+  <ul>
+    <li><span class="btn">랜드마크 자동 검출</span> — 하악 절치점과 좌우 최후방 구치 교두를 다시 자동으로 찾습니다. 증례를 열 때 한 번 저절로 실행됩니다.</li>
+    <li><span class="btn">직접 지정 (3점)</span> — 하악 교합면이 보이면, 화면 위쪽에 뜨는 순서 안내를 따라 ① 하악 절치점(좌우 중절치 절단연 사이) → ② 우측 최후방 하악 구치 협측교두정 → ③ 좌측 최후방 하악 구치 협측교두정 순서로 클릭합니다. <kbd>Esc</kbd>를 누르면 취소됩니다.</li>
+    <li><span class="btn">부분악 지정</span> — 한쪽이나 앞쪽만 스캔한 증례를 마운팅합니다. 아래 <a href="#m-part">부분악 마운팅</a>을 보세요.</li>
+    <li><b>정중선 = 치열 좌우 대칭축</b> (기본 켬) — 치열을 좌우로 접어 가장 잘 겹치는 선을 정중선으로 잡습니다. 끄면 좌우 구치 두 점을 잇는 선의 수직이등분선을 씁니다. 좌우가 절반도 겹치지 않으면(부분 스캔 등) 켜 두어도 이 선을 씁니다.</li>
+    <li><b>교두감합위 = 스캔 정렬 자리에 고정</b> (기본 켬) — 스캔 파일이 놓인 자리(CAD 정렬)를 그대로 교두감합위로 씁니다(비교용 재정렬을 고르면 그 자리가 기준이 됩니다). 바이트를 교두감합위가 아닌 자리, 예를 들어 중심위에서 채득했다면 그 자리가 기준이 되니 유의하세요. 그 자리에서 스캔끼리 겹친 깊이는 스캔 여분으로 보고, 위·아래 면이 각자 자기 여분을 들고 움직입니다 — 움직이다 닿을 때 허용 침투·내 여분·상대 여분 중 큰 값까지는 겹쳐도 침투로 치지 않습니다. 그래서 높은 보철이 없으면 [교두감합위로]에서 정보창의 절치점 이동이 0.00 이고, 겹쳤던 곳이 접촉(빨강)으로 보입니다. 끄면 예전 방식(겹침 전체를 허용 침투 하나로 받아, 그보다 깊으면 처음 닿을 때까지 하악을 열고 시작)입니다.</li>
+    <li><b style="color:var(--warn)">⚠ 보철이 높습니다</b> — 보철 파일이 낀 접촉에는 여분을 적용하지 않습니다. 교두감합위에서 보철 면이 허용 침투보다 깊이 겹치면 이 경고가 마운팅 칸과 정보창에 뜨고, 실제 교합기처럼 보철이 먼저 닿아 하악이 열린 채 시작합니다. 하악은 과두축을 중심으로 열리므로, 절치점이 열리는 양은 겹친 깊이와 같지 않습니다. 보철 위의 빨간 점이 먼저 볼 자리이지만, 조정은 구강 내에서 접촉을 확인한 뒤에 정하세요.</li>
+    <li>그 아래 회색 안내문은 랜드마크를 어떻게 정했는지, 교두감합위에서 스캔끼리 얼마나 겹쳐 있는지(최대 깊이와 부위)를 알려 줍니다. 수직으로 잰 값이라 가파른 면이나 얇은 잡티에서는 실제보다 크게 나옵니다.</li>
+  </ul>
+
+  <h3 id="m-part" style="font-size:15px">부분악 마운팅 <span class="muted" style="font-weight:400;font-size:14px">(한쪽이나 앞쪽만 스캔한 증례)</span></h3>
+  <p>스캔에 있는 하악 치아를 세 개 이상 찍으면, 평균 치열로 빠진 쪽을 채워 절치점과 정중선을 어림하고 교합기에 올립니다. 전악이나 악궁의 대부분을 스캔한 증례는 예전처럼 저절로 마운팅되고, 이 상자는 뜨지 않습니다.</p>
+  <ol class="steps">
+    <li>증례를 열면 부분악인지 스스로 알아보고, 화면 아래에 치아 번호 상자를 띄웁니다. 뜨지 않으면 <span class="btn">부분악 지정</span>을 누르세요.</li>
+    <li>번호를 고르고 모형에서 그 치아를 누릅니다. 어디를 누를지는 상자에 나옵니다 — 앞니는 절단연 가운데, 견치는 교두정, 소구치는 협측교두정, 대구치는 근심협측교두정입니다. <b>하악 치아만</b> 찍습니다. 잘못 찍었으면 같은 번호를 다시 골라 찍으면 됩니다.</li>
+    <li>세 개 이상 찍었으면 <span class="btn primary">마운팅</span>을 누릅니다. 가장 뒤 대구치 · 견치 · 절치처럼 서로 멀리 떨어진 치아를 고를수록 정확합니다.</li>
+    <li>보라색 점선이 어림한 하악 치열입니다. 점선이 찍은 치아를 지나가고 반대쪽으로 자연스럽게 이어지는지 보세요.</li>
+    <li>환자의 교합평면이나 정중선과 다르면 <b>좌우 기울기 · 앞뒤 기울기 · 정중선 회전</b> 슬라이더로 고칩니다(각각 ±15°). 찍은 치아들의 가운데를 축으로 돕니다.</li>
+  </ol>
+  <table>
+    <tr><th>스캔에 있는 치아</th><th>좌우 기울기</th><th>앞뒤 기울기</th><th>정중선</th></tr>
+    <tr><td>앞니와 견치만</td><td class="num">±2°</td><td class="num">±6°</td><td class="num">±2°</td></tr>
+    <tr><td>한쪽 구치부터 반대쪽 견치·소구치까지</td><td class="num">±2°</td><td class="num">±2°</td><td class="num">±2°</td></tr>
+    <tr><td>한쪽 구치부터 절치까지(반악)</td><td class="num">±4°</td><td class="num">±3°</td><td class="num">±2°</td></tr>
+    <tr><td>한쪽 구치부터 견치까지</td><td class="num">±5°</td><td class="num">±3°</td><td class="num">±3°</td></tr>
+    <tr><td>한쪽 구치만</td><td class="num">±7°</td><td class="num">±3°</td><td class="num">±3°</td></tr>
+  </table>
+  <p class="muted">어림 오차의 대략적인 크기입니다. 전악 증례 5벌을 잘라 내어, 전악으로 마운팅한 결과와 견준 값입니다. 증례가 적고 더 크게 벗어난 것도 있었으니(구치만 찍은 경우 좌우 기울기 최대 17°) 참고값으로만 보세요. 될 수 있으면 견치와 절치까지 스캔하는 편이 좋습니다.</p>
+  <ul>
+    <li><b>유도할 치아가 스캔에 없으면 결과를 그대로 믿지 마세요.</b> 예를 들어 구치만 스캔했다면 견치유도가 없으므로, 남은 구치가 닿을 때까지 하악이 닫힙니다. 실제로는 떨어질 구치가 닿은 것처럼 나올 수 있어서, 그런 운동은 판정하지 않습니다.</li>
+    <li>교두감합위의 접촉은 스캔이 놓인 자리에서 재므로, 어림한 기울기의 영향을 적게 받습니다.</li>
+    <li>한쪽 구치부터 반대쪽 소구치까지 스캔한 증례는 악궁 대부분으로 보아 예전 방식으로 마운팅됩니다. 정중선이 비뚤어 보이면 <span class="btn">부분악 지정</span>을 눌러 다시 하세요.</li>
+  </ul>
+
+  <h3 id="m-move"><span class="n">8</span>하악 운동</h3>
+  <ul>
+    <li><b>운동 버튼</b> — <span class="btn">전방</span> <span class="btn">우측방</span> <span class="btn">좌측방</span> <span class="btn">개구(힌지)</span> <span class="btn">자유(패드)</span></li>
+    <li><b>슬라이더</b> — <b>과두</b>가 움직인 양(mm)입니다. 측방운동이면 비작업측 과두의 이동량이고, 개구는 과두축 회전각(°)입니다. 절치점이 얼마나 움직였는지는 정보창에 나옵니다. 슬라이더를 한 번 누른 뒤 키보드의 커서키로도 움직일 수 있습니다. 전방·측방운동은 커서키 한 번에 0.05 mm씩이고, 막 움직이기 시작하는 0~0.1 mm 구간에서는 0.01 mm씩 움직입니다. 개구는 0.1°씩입니다.</li>
+    <li><b>자유(패드)</b> — 나타나는 네모 패드 위를 누른 채 끌면 하악이 그 방향으로 움직입니다. 위로 끌면 전방, 오른쪽은 환자 우측, 왼쪽은 환자 좌측입니다. 검은 선이 절치점의 궤적입니다.</li>
+    <li><span class="btn">▶ 재생</span> 고른 운동을 자동으로 왕복합니다 · <span class="btn">교두감합위로</span> 처음 자리로 돌아갑니다(보철이 높으면 조금 열린 자리) · <span class="btn">궤적 지우기</span></li>
+  </ul>
+  <table>
+    <tr><th style="width:26%">유도 방식</th><th>뜻</th></tr>
+    <tr><td><b>치아 유도</b> <span class="muted">(기본)</span></td><td>절치핀을 들어 올린 교합기입니다. 치아끼리 닿는 대로 하악이 미끄러집니다.</td></tr>
+    <tr><td><b>절치지도판</b></td><td>치아 대신 지도판이 하악을 이끕니다. 지도판의 전방 경사와 측방 날개 각을 슬라이더로 정합니다. 이때 자홍색 점이 보이면 그 자리에서 치아 모형끼리 허용치보다 깊이 겹친 것입니다 — 대개 지도판이 치아 유도보다 얕다는 뜻입니다.</td></tr>
+    <tr><td><b>치아+지도판</b></td><td>둘 중 먼저 닿는 쪽이 이끕니다.</td></tr>
+  </table>
+  <table>
+    <tr><th style="width:26%">접촉 설정</th><th>뜻</th><th style="width:19%">기본</th></tr>
+    <tr><td>허용 침투 — 새로 닿는 곳·보철</td><td>스캔 잡음만큼은 겹쳐도 닿은 것으로만 봅니다. 교두감합위에서 이미 겹쳐 있던 스캔 면은 이 값과 두 면의 여분 가운데 가장 큰 값까지 허용합니다. 그래서 이 값은 주로 여분 없는 면끼리 새로 닿을 때와, 보철이 닿을 때(교두감합위·운동 중 모두)에 쓰입니다. '보철 높음' 기준도 이 값입니다.</td><td class="num">0.05 mm</td></tr>
+    <tr><td>접촉 표시 기준 간극</td><td>간극이 이 값 이내면 접촉으로 보고 빨간 점을 찍습니다.</td><td class="num">0.05 mm</td></tr>
+    <tr><td>구치부 경계 — 절치점 후방</td><td>절치점에서 이 거리보다 뒤쪽을 구치부로 셉니다. 정보창의 판정과 이개 그래프가 이 경계를 씁니다. 치아를 하나하나 알아보는 것은 아니어서, 실제 견치와 소구치의 경계와 다를 수 있습니다.</td><td class="num">9 mm</td></tr>
+    <tr><td>근접도 노란 점으로</td><td>켜면 0.3 mm 이내로 가까운 곳도 노란 점으로 보여 줍니다.</td><td class="num">꺼짐</td></tr>
+  </table>
+
+  <h3 id="m-paper"><span class="n">9</span>가상 교합지</h3>
+  <ul>
+    <li><span class="btn primary">기록 실행</span> — 전방 · 우측방 · 좌측방을 절치점 6 mm까지 차례로 움직이며, 닿는 곳을 운동별 색으로 찍습니다. 교두감합위는 마지막에 덧찍습니다.</li>
+    <li>색: <span class="dot" style="background:#1d1c1a"></span>교두감합위 <span class="dot" style="background:var(--pro)"></span>전방 <span class="dot" style="background:var(--r)"></span>우측방 <span class="dot" style="background:var(--l)"></span>좌측방. 아래 체크로 운동별로 켜고 끕니다.</li>
+    <li><b>지금 닿는·겹친 곳 (실시간 빨간 점)</b> (기본 켬) — 교합지 자국과 별개로, 지금 자세에서 위·아래가 닿거나 겹친 곳에 찍히는 <span class="dot" style="background:var(--red)"></span>빨간 점(깊이 파고든 곳은 <span class="dot" style="background:var(--mag)"></span>자홍)을 켜고 끕니다. 교두감합위에서는 스캔끼리 겹친 면 전체가 빨갛게 덮여 다른 자국이 가려지므로, 교합지 자국을 볼 때는 끄세요. 점만 숨길 뿐 접촉 계산과 정보창의 숫자는 그대로입니다. 노란 근접 점은 <a href="#m-move">[하악 운동]</a>에서 따로 켜고 끕니다. 기록을 실행하지 않았을 때도 쓸 수 있습니다.</li>
+    <li>기록이 끝나면 요약이 나옵니다. 운동마다 구치가 절치점 몇 mm부터 떨어져 그 뒤로 다시 닿지 않는지("처음부터 떨어짐", "끝까지 접촉" 등)를 적어 줍니다.</li>
+    <li><b>근접 지도</b> (체크하면 보임) — 기록하는 동안 위·아래 면이 <b>가장 가까이 왔을 때의 간극</b>을 띠로 칠합니다: <span class="dot" style="background:#78149a"></span>0.05 mm 이내 <span class="dot" style="background:#d62020"></span>0.1 mm 이내 <span class="dot" style="background:#f0961e"></span>0.3 mm 이내 <span class="dot" style="background:#f5dc3c"></span>0.5 mm 이내. 교합지 자국이 "닿은 곳"이라면 근접 지도는 "가까이 온 곳"입니다 — 교합이 조금 달라지면 닿을 수 있는 후보로 볼 수 있습니다. 다만 세게 물었을 때의 접촉이나 앞으로의 교모를 예측하는 것은 아닙니다. 교합지 자국이 띠를 덮으면 운동별 체크를 꺼서 보세요. 요약에 띠별 넓이(교합평면에 투영한 넓이)가 함께 나옵니다. 체크하면 바로 아래에 <b>칠할 단계</b> 버튼 넷(<span class="btn">0.05 mm 이내</span> <span class="btn">0.1 mm 이내</span> <span class="btn">0.3 mm 이내</span> <span class="btn">0.5 mm 이내</span>)이 나옵니다. 고른 간극 이내까지만 칠하므로, 가장 좁은 띠부터 하나씩 넓혀 가며 볼 수 있습니다(처음엔 네 단계 모두). 단계를 바꿔도 다시 기록할 필요는 없고, 요약의 넓이 숫자는 늘 네 단계를 다 보여 줍니다.
+      <ul>
+        <li>교모면을 찾아 주는 기능은 아닙니다. 띠가 넓어질수록 닳지 않은 면이 많이 섞입니다. 직접 교모면을 칠해 견준 한 증례(2026-12-13)에서, 보라 띠(0.05 mm 이내)의 74%가 교모면이었고 빨강 띠는 61%, 주황 띠는 54%, 노랑 띠는 44%였습니다 — 한 증례의 숫자입니다.</li>
+        <li>지금의 대합치와 멀어진 옛 교모면(대합치가 바뀌었거나 견치유도가 바뀐 자리)은 나오지 않습니다.</li>
+        <li>스캔이 실제보다 벌어진 자리로 정렬됐으면 간극이 크게 나와 띠의 모양이 달라집니다. 위의 한 증례에서는 과로각·Bennett 각을 바꿔도 띠가 크게 달라지지 않았습니다.</li>
+      </ul>
+    </li>
+    <li>기록한 뒤 설정을 바꾸면 "설정이 바뀌었습니다 — 다시 기록하세요"가 뜹니다. 그때는 <span class="btn primary">다시 기록</span>을 누르세요. <span class="btn">지우기</span>를 누르면 자국을 모두 지웁니다.</li>
+  </ul>
+
+  <h3 id="m-ref"><span class="n">10</span>참고 STL 만들기 <span class="muted" style="font-weight:400;font-size:14px">(2.0 beta 6 시험 기능)</span></h3>
+  <p>만들어 둔 보철 디자인에서 <b>교두감합위(MIP) 접촉은 남기고 구치부의 운동 간섭만 지운 STL</b>을 만듭니다. 3Shape나 exocad에서 원래 디자인과 겹쳐 보며, 어디를 얼마나 고치면 되는지 보는 참고용입니다.</p>
+  <ul>
+    <li><b>지우는 접촉</b>: 전방운동의 구치 접촉, 비작업측 구치 접촉, 작업측 대구치 접촉. <b>남기는 접촉</b>: 교두감합위 접촉과 작업측 소구치 접촉. 앞니와 견치, 변연, 내면은 건드리지 않습니다. 스캔 파일(지대치·대합치)도 고치지 않습니다.</li>
+  </ul>
+  <ol class="steps">
+    <li><span class="btn">1. 치아 경계 확인…</span> — 견치·소구치·대구치가 갈리는 자리를 빨간 선으로 보여 줍니다. <b>하악과 상악을 모두 보고</b>, 선이 치아 사이에 있으면 <span class="btn primary">확인했습니다</span>를 누릅니다. 어긋난 선이 있으면 아래에서 그 경계의 단추를 고른 뒤 모형에서 치아 사이를 누르세요. 빠진 치아가 있거나 치열이 몰린 증례에서는 자동으로 찾은 선이 치아 하나만큼 밀리는 일이 있습니다. 그대로 두면 엉뚱한 치아를 지우니, 만들기 전에 꼭 확인해 주세요.</li>
+    <li><b>운동 중 남길 간극</b>(처음 값 0.1 mm)을 정하고 <span class="btn primary">2. 참고 STL 만들기</span>를 누릅니다. 20초에서 1분쯤 걸립니다.</li>
+    <li>모형에 <span class="dot" style="background:#e8761e"></span>주황·빨강 점(지운 자리, 빨강일수록 깊음), <span class="dot" style="background:#145adc"></span>파란 점(남긴 교두감합위 접촉), <span class="dot" style="background:#8c14aa"></span>보라 점(교두감합위에서 먼저 닿는 곳)이 찍힙니다. 표에는 부위별로 지운 깊이와, 지울 접촉이 몇 mm 움직였을 때 끝나는지가 나옵니다. 이 값은 다 만든 STL을 다시 재어 본 것입니다.</li>
+    <li><span class="btn">원래 보철</span> <span class="btn">참고 STL</span>로 바꿔 가며 하악을 움직이고, <a href="#m-paper">[가상 교합지]</a>와 <a href="#m-section">[단면 보기]</a>로 견주어 봅니다.</li>
+    <li><span class="btn primary">3. STL 저장 (zip)</span> — 내려받기 폴더에 zip 하나로 저장됩니다. 압축을 풀어 3Shape나 exocad로 가져가면 원래 디자인과 같은 자리에 겹칩니다. 3Shape에서는 추가 스캔(Additional scans)으로, exocad에서는 전문가 모드의 메시 추가(Add/Remove Mesh)로 불러오세요. 메뉴 이름은 버전에 따라 다를 수 있고, exocad에서 제자리에 겹치는지는 아직 확인하지 못했으니 먼저 살펴보세요. <code>REF_</code>로 시작하는 파일이 참고 STL, <code>MARK_</code>로 시작하는 파일이 지운 자리와 접촉 표시입니다. 파일 이름과 STL 안에 원래 파일 이름은 들어가지 않습니다.</li>
+  </ol>
+  <div class="callout info">
+    <b>알아 둘 것</b>
+    <ul>
+      <li>교두감합위에서 조금 움직인 동안(샘플 증례에서는 1.4 mm까지)은 구치 접촉이 남습니다. 접촉점 둘레를 급하게 깎으면 접촉점이 뾰루지처럼 솟으므로, 완만하게 이어지는 만큼만 지웁니다.</li>
+      <li>디자인에서 대합치와 조금 겹쳐 놓은 접촉은 일부러 조인 것으로 보고, 겹친 만큼은 간섭으로 치지 않습니다.</li>
+      <li>보철이 끼지 않은 자연치끼리의 접촉은 그대로 두고, 하악이 그 접촉을 따라 움직인다고 봅니다.</li>
+      <li>보철이 얇은 자리는 두께 0.5 mm를 남기는 데까지만 지웁니다. 그 때문에 덜 지운 곳이 있으면 결과 아래에 알려 드립니다.</li>
+      <li>교두감합위에서 먼저 닿는 곳은 고치지 않고 표시만 합니다. 교두감합위의 교합은 디자인에서 직접 맞춰 주세요.</li>
+      <li>이끌 앞니와 견치가 스캔에 없는 방향은 간섭을 가릴 수 없어 건너뜁니다.</li>
+      <li>평균치 운동으로 계산했습니다. 환자의 실제 과로와 다를 수 있으니 <b>이 STL로 바로 보철을 만들지 마시고</b>, 디자인을 고치는 참고로만 쓰세요.</li>
+    </ul>
+  </div>
+
+  <h3 id="m-section"><span class="n">11</span>단면 보기</h3>
+  <p>상·하악을 평면으로 잘라, 그 자리의 윤곽을 작은 창에 그립니다. <b>평면은 상악에 고정되어 있어서</b>, 하악을 움직이거나 <span class="btn">▶ 재생</span>을 누르면 같은 자리의 단면과 접촉이 실시간으로 바뀝니다. 화면 위의 <span class="btn">단면 보기</span> 버튼으로 켜고 끕니다.</p>
+  <ul>
+    <li><b>어디를 자를지 고르기</b> — <span class="btn">시상면</span>은 정중선을 따라 앞뒤로, <span class="btn">관상면</span>은 구치부를 좌우로 자릅니다. <span class="btn">치아를 클릭해 협설로 자르기</span>를 누르고 보고 싶은 치아를 클릭하면, 그 치아를 협설 방향으로 자릅니다. 이때 접촉과 간극은 화면의 둥근 평면 안에서만 셉니다.</li>
+    <li><b>평면 옮기기</b> — 3D 화면의 <span class="dot" style="background:#1b3fd6"></span>파란 손잡이를 끌면 평면이 밀리고, <span class="dot" style="background:var(--red)"></span>빨간 손잡이를 끌면 돌거나 기웁니다. 단면 창 아래의 <b>단면 위치</b>, 패널의 <b>단면 방향</b>·<b>단면 기울기</b> 조절기로도 됩니다. 평면을 정면으로 보고 있을 때는 손잡이를 끌 수 없으니, 화면을 조금 돌리거나 조절기를 쓰세요.</li>
+    <li><b>단면 창</b> — 휠로 확대·축소하고, 끌어서 옮기고, <span class="btn">맞춤</span>(또는 더블클릭)으로 처음 크기로 돌아갑니다. 제목 줄을 끌면 창이 옮겨지고, 오른쪽 아래 모서리를 끌면 커집니다.</li>
+    <li><b>창 위쪽의 한 줄</b> — 닿아 있으면 <b>접촉 몇 곳</b>인지, 떨어져 있으면 <b>최소 간극</b>과 그 자리(점선)를 보여 줍니다. 정보창과 같은 방식(교합평면에 수직)으로 잽니다. 그래서 경사면에서는 실제 최단거리보다 크게 나옵니다.</li>
+    <li><b>교두감합위에서 두 선이 겹쳐 보이는 것</b> — 스캔끼리 원래 겹쳐 있는 깊이가 그대로 보이는 것입니다. 앱은 그 깊이를 스캔 여분으로 보아 '침투'가 아니라 '접촉'으로 셉니다. 여분이 있는 자리에서는 최소 간극 옆에 <code>(선 사이 0.12 + 스캔 여분 0.30)</code>처럼 나누어 적습니다.</li>
+    <li><b>하악이 시작한 자리를 옅게 남기기</b> (기본 켬) — 움직이기 전의 하악 윤곽을 옅은 선으로 남겨, 얼마나 어느 쪽으로 갔는지 견주어 볼 수 있습니다.</li>
+    <li><b>3D 모델도 잘라 보기</b> — 3D 화면의 모델과 교합기 몸체도 그 평면에서 잘라 안쪽을 보여 줍니다. <b>반대쪽을 잘라 내기</b>로 남길 쪽을 바꿉니다. 보이는 모습만 바뀌고 접촉 계산에는 영향이 없습니다.</li>
+  </ul>
+
+  <h3 id="m-measure"><span class="n">12</span>거리 재기</h3>
+  <ul>
+    <li><span class="btn">거리 재기</span>를 누르고 <b>두 점</b>을 차례로 클릭하면 직선거리(mm)가 나옵니다. 3D 화면의 모델에서도, 단면 그림에서도 찍을 수 있습니다. 단면 그림에서는 가까운 윤곽선에 저절로 붙습니다. 이어서 몇 개든 잴 수 있고, 끝낼 때는 <span class="btn">거리 재기</span>를 다시 누르거나 Esc를 누르세요.</li>
+    <li><b>점은 찍은 악궁에 붙습니다.</b> 상악과 하악에 하나씩 찍고 하악을 움직이면 거리가 함께 바뀝니다.</li>
+    <li>패널의 목록에는 직선거리와 함께, 교합평면을 기준으로 나눈 <b>수직</b>·<b>수평</b> 거리도 나옵니다. 상·하악 중절치 절단연에 하나씩 찍으면 수직·수평 피개를 어림할 수 있습니다.</li>
+    <li>단면에서 0.5 mm 넘게 벗어난 거리는 단면 그림에는 나오지 않고 3D 화면에만 나옵니다.</li>
+  </ul>
+
+  <h3 id="m-show"><span class="n">13</span>표시</h3>
+  <ul>
+    <li>상악 보기 · 하악 보기</li>
+    <li><b>상악 불투명도 · 하악 불투명도</b> — 상악을 낮추면 상악이 비쳐 보여 하악 쪽 접촉 자국을 위에서 볼 수 있고, 하악을 낮추면 상악 쪽 접촉 자국을 아래에서 볼 수 있습니다. 보이는 모습만 바뀌고 접촉 계산에는 영향이 없습니다.</li>
+    <li>교합기(과두 · 과로 · 절치핀) 보기 · 교합평면 보기 · 랜드마크 보기</li>
+    <li><b>교합기 몸체 보기</b> — 상·하 프레임, 과두까지 이어지는 팔(또는 기둥), 조절부, 마운팅 판과 석고, 절치핀과 절치 테이블을 그려 모형이 교합기에 붙어 있는 모습으로 보여 줍니다. 검은 기둥과 황동색 조절부의 클래식풍 쌍기둥 모양이며, 특정 제품을 본뜬 것은 아닙니다.
+      <ul>
+        <li><b>장식입니다.</b> 과두 자리만 계산값을 따르고 나머지 치수는 사진을 보고 어림한 것이라, 접촉·운동 계산에는 아무 영향이 없습니다. 눈금이나 조절부의 위치로 설정값을 읽을 수는 없습니다.</li>
+        <li>이 앱은 상악을 고정하고 하악을 움직이므로 하부 프레임이 하악과 함께 움직입니다(상부를 움직이는 많은 실제 교합기와는 반대).</li>
+        <li>몸체를 켜면 계산용 가는 표식 핀과 과두 위의 반투명 지붕 판은 감춰지고, 몸체에 딸린 절치핀이 대신 보입니다(절치지도판 유도에서는 표식 핀이 그대로 보입니다). 정면에서 볼 때는 절치핀이 전치를 가리지 않도록 비쳐 보입니다. 교합면 시점에서는 가려진 턱 쪽 프레임이 함께 숨습니다.</li>
+        <li>거슬리면 체크를 끄세요. 끄면 예전처럼 과두 구슬·과로 선·표식 핀만 남습니다.</li>
+      </ul>
+    </li>
+    <li><b>운동 궤적 보기</b> — 움직인 길을 선으로 남깁니다(검정 = 절치점, 파랑 = 우 과두, 주황 = 좌 과두).</li>
+  </ul>
+
+  <h3 id="m-limit"><span class="n">14</span>계산 방식과 한계</h3>
+  <ul>
+    <li><b>평균치 마운팅입니다.</b> 이 환자의 실측값(페이스보우·과로 기록)이 아니므로, 결과는 "평균적인 교합기에 올렸다면"으로 읽어야 합니다. 보철이나 치아를 조정하기 전에는 구강 내에서 접촉과 운동을 확인하세요.</li>
+    <li><b>부분악 마운팅</b>은 찍은 치아를 평균 치열(전악 증례 7벌의 평균)에 맞춰 빠진 쪽을 채웁니다. 자리와 정중선은 찍은 점에서, 교합평면의 기울기는 맞물린 교합면에서 얻습니다. 환자의 반대쪽 치열을 알아낸 것이 아니라 평균으로 채운 것입니다.</li>
+    <li><b>바이트스캔</b>은 접촉 계산에 넣지 않고, 상·하악은 CAD가 내보낸 정렬을 그대로 씁니다. 비교용 재정렬은 바이트 면과 턱 스캔 면 사이 거리를 줄이는 강체 맞춤(점-면 ICP)입니다 — 한 바이트에 상·하악 면이 함께 있어서, 바이트 면마다 더 가까운 턱에 나눠 주고 두 거리가 비슷한 곳(교두가 겹치는 경계)은 뺍니다. 스캔 자체의 왜곡(전악 스캔이 휘는 것)은 바로잡지 못합니다.</li>
+    <li>상악은 고정하고 하악만 움직입니다. 두 과두는 정해진 과로를 따라가고, 남은 회전은 치아가(지도판 유도에서는 절치핀이 지도판에) 처음 닿을 때까지 닫아서 정합니다. 치아 유도라면, 핀을 든 교합기에서 손으로 하악을 미는 것과 같습니다.</li>
+    <li><b>교두감합위의 스캔 겹침 = 여분</b>: 교두감합위에서 스캔끼리 겹친 깊이를 칸마다 적어 두고, 위·아래 면이 그 여분을 들고 움직입니다. 여분을 한쪽 점에만 붙이면 겹친 면이 조금만 미끄러져도 여분 없는 이웃 점에 걸려 교두감합위가 다시 열리는 일이 있어서(2026-10-19 실측) 양쪽이 들고 다니게 했습니다. 그만큼 교두감합위에서 겹쳤던 면끼리는 운동 중에도 그 깊이까지 겹쳐 보일 수 있습니다.</li>
+    <li><b>보철과 여분</b>: 보철이 낀 접촉에는 교두감합위에서도 운동 중에도 여분을 적용하지 않고 허용 침투만 받습니다. 여분은 스캔끼리 닿을 때만 씁니다. 그래서 스캔끼리의 겹침이 깊은 증례에서는, 운동 중 대합치의 스캔 면이 보철로 넘어가는 순간 하악이 그만큼 열리며 보철의 접촉이 실제보다 강하게 나올 수 있습니다.</li>
+    <li>간극은 교합평면에 수직인 방향으로 잽니다(0.1 mm 격자). 그래서 경사면에서는 실제 최단거리보다 크게 나오고, 가파를수록 차이가 큽니다. 0.1 mm는 재는 자리의 간격이지 측정의 정확도가 아닙니다.</li>
+    <li>스캔이 거울상(좌우가 뒤집힌 파일)이면 좌우가 바뀌어 나옵니다.</li>
+  </ul>
+</section>
+
+<!-- ───────────────────────── 5 ───────────────────────── -->
+<section id="colors">
+  <h2>5. 색 읽는 법</h2>
+  <table>
+    <tr><th style="width:30%">색</th><th>뜻</th></tr>
+    <tr><td><span class="dot" style="background:var(--red)"></span>빨강 점</td><td>접촉 — 간극이 접촉 표시 기준 이내 (움직이는 동안 실시간). 교두감합위에서 겹쳐 있던 스캔 면은 그 여분을 감안해 셉니다. 거슬리면 <a href="#m-paper">[가상 교합지]</a>의 <b>지금 닿는·겹친 곳</b> 체크를 끄세요.</td></tr>
+    <tr><td><span class="dot" style="background:var(--amb)"></span>노랑 점</td><td>근접 — 0.3 mm 이내 (켰을 때만)</td></tr>
+    <tr><td><span class="dot" style="background:var(--mag)"></span>자홍 점</td><td>간섭 — 모형끼리 허용치보다 깊이 겹침(스캔 잡티나 정렬 탓일 수도 있습니다)</td></tr>
+    <tr><td><span class="dot" style="background:#1d1c1a"></span><span class="dot" style="background:var(--pro)"></span><span class="dot" style="background:var(--r)"></span><span class="dot" style="background:var(--l)"></span>자국</td><td>가상 교합지 — 교두감합위 · 전방 · 우측방 · 좌측방</td></tr>
+    <tr><td><span class="dot" style="background:#78149a"></span><span class="dot" style="background:#d62020"></span><span class="dot" style="background:#f0961e"></span><span class="dot" style="background:#f5dc3c"></span>띠</td><td>근접 지도 — 운동 중 가장 가까이 온 간극이 0.05 · 0.1 · 0.3 · 0.5 mm 이내 (가상 교합지에서 체크했을 때만)</td></tr>
+    <tr><td><span class="dot" style="background:var(--r)"></span>파랑 / <span class="dot" style="background:var(--l)"></span>주황</td><td>환자 <b>우측 / 좌측</b> — 과두 구슬, 과두 궤적, 랜드마크, 그래프 곡선이 모두 이 약속을 따릅니다.</td></tr>
+    <tr><td><span class="dot" style="background:#3b3a36"></span><span class="dot" style="background:#2a78d6"></span>단면 선</td><td>단면 그림에서는 <b>검정 = 상악, 파랑 = 하악</b>, 옅은 파랑 = 하악이 시작한 자리, 빨강 = 접촉입니다. 여기서만 파랑이 우측이 아니라 하악을 뜻합니다.</td></tr>
+  </table>
+  <p class="note"><b>바이트스캔 겹쳐 보기</b>의 색 — 바이트 면에서 가장 가까운 상·하악 스캔 면까지의 거리입니다.</p>
+  <table>
+    <tr><th style="width:30%">색</th><th>뜻</th></tr>
+    <tr><td><span class="dot" style="background:#1d9a4e"></span>초록</td><td>0.1 mm 이내 — 잘 붙음</td></tr>
+    <tr><td><span class="dot" style="background:var(--amb)"></span>노랑</td><td>0.25 mm 이내</td></tr>
+    <tr><td><span class="dot" style="background:var(--red)"></span>빨강</td><td>0.5 mm 이내 — 덜 붙음</td></tr>
+    <tr><td><span class="dot" style="background:#b9b5ab"></span>회색</td><td>0.5 mm보다 멂 — 대개 턱 스캔에 없는 면(볼·입술·잇몸 끝 등)</td></tr>
+  </table>
+</section>
+
+<!-- ───────────────────────── 6 ───────────────────────── -->
+<section id="trouble">
+  <h2>6. 막힐 때</h2>
+  <dl class="faq">
+    <dt>[폴더 열기]를 눌렀는데 창이 안 떠요.</dt>
+    <dd>10초쯤 기다려 보세요. 그래도 안 보이면 다른 창 뒤에 숨어 있을 수 있으니, 브라우저 창을 잠깐 내려 보세요.</dd>
+    <dt>"상악과 하악 모델이 모두 있어야 합니다" / "이 폴더에는 STL·PLY 파일이 없습니다"</dt>
+    <dd>폴더 바로 안에 상악·하악 파일이 다 있는지 보세요. 하위 폴더에 들어 있으면 읽지 않습니다.</dd>
+    <dt>상악과 하악이 뒤바뀌어 보여요.</dt>
+    <dd><a href="#m-model">[모델]</a> 목록에서 해당 파일의 오른쪽 칸을 바꾸세요.</dd>
+    <dt>스캔이 보철로(또는 보철이 스캔으로) 잡혔어요.</dt>
+    <dd>이름이 규칙과 다르면 잘못 갈릴 수 있습니다. <a href="#m-model">[모델]</a> 목록에서 그 파일의 칸을 <b>상악 스캔</b>, <b>상악 보철</b>처럼 맞게 바꾸세요.</dd>
+    <dt>바이트스캔이 상악이나 하악으로 잡혔어요(또는 그 반대).</dt>
+    <dd>이름에 <code>bite</code>가 없으면 바이트로 못 알아봅니다. <a href="#m-model">[모델]</a>에서 그 파일의 칸을 <b>바이트</b>로 바꾸세요(반대로 잡혔으면 상악이나 하악으로). 바이트를 상악·하악으로 두면 거기 담긴 반대 턱 면까지 접촉 계산에 들어가 교합이 크게 틀어집니다.</dd>
+    <dt>"바이트스캔이 이 상·하악 스캔에 거의 닿지 않습니다"</dt>
+    <dd>바이트와 상·하악 스캔이 서로 다른 좌표계로 내보내졌을 수 있습니다(예: 다른 날 스캔한 턱 파일). 같은 증례에서 함께 내보낸 파일인지 확인하세요. 정렬은 그때도 내보낸 좌표 그대로 씁니다.</dd>
+    <dt>[교두감합위로]를 눌러도 하악이 조금 벌어져 있어요.</dt>
+    <dd>두 가지를 먼저 보세요. ① 마운팅 칸에 <b style="color:var(--warn)">⚠ 보철이 높습니다</b>가 떠 있으면 보철이 먼저 닿아 하악이 열린 것입니다. 보철 위의 빨간 점을 보고, 스캔 파일이 이름 때문에 보철로 잡히지 않았는지도 확인하세요. ② <a href="#m-mount">[교두감합위 = 스캔 정렬 자리에 고정]</a>을 껐으면 예전 방식이라, 스캔 겹침이 허용 침투보다 깊으면 처음 닿는 곳까지 하악을 열고 시작합니다.</dd>
+    <dt>"랜드마크를 자동으로 찾지 못했습니다" — 또는 점이 엉뚱한 곳에 찍혔어요.</dt>
+    <dd><a href="#m-mount">[직접 지정 (3점)]</a>으로 찍어 주세요. 자동으로 찾지 못한 증례에서도 누를 수 있고, 누르면 찍는 순서가 화면 위쪽에 나옵니다.</dd>
+    <dt>한쪽만(또는 앞니만) 스캔한 증례예요.</dt>
+    <dd><a href="#m-part">[부분악 지정]</a>으로 하악 치아를 세 개 이상 찍으면 마운팅할 수 있습니다.</dd>
+    <dt>"좌우 번호가 바뀐 것 같습니다" / "찍은 자리가 치아 번호와 맞지 않습니다"</dt>
+    <dd>찍은 자리의 배열이 치아 번호와 맞지 않는다는 뜻입니다. 번호를 확인해 다시 찍고, <a href="#m-model">[모델]</a>에서 상악과 하악이 뒤바뀌지 않았는지도 보세요. 구치만 찍은 경우에는 좌우를 거꾸로 골라도 알림이 안 뜰 수 있으니, 보라색 점선이 맞는 쪽으로 이어지는지 눈으로 확인하세요.</dd>
+    <dt>화면이 비어 있고 아무것도 안 그려져요.</dt>
+    <dd>브라우저를 새로고침(F5)해 보세요. 그래도 비어 있으면 교합기 프로그램을 최신 것으로 바꿔 주세요 — 2026-12-13 이전에 만든 프로그램은 3D 부품을 인터넷에서 받아 오므로 인터넷이 끊겨 있으면 화면이 빕니다.</dd>
+    <dt>"교합기 프로그램이 꺼져 있습니다" — 또는 탭으로 돌아와 보니 "사이트에 연결할 수 없음"이 떠요.</dt>
+    <dd>프로그램이 꺼진 상태입니다(교합기 탭을 모두 닫았다가, 남아 있던 옛 탭으로 돌아온 경우에 흔합니다). 그 탭을 닫고 프로그램을 다시 실행하세요.</dd>
+    <dt>검은 창이 안 보이는데, 프로그램이 켜져 있는지 어떻게 알아요? 어떻게 꺼요?</dt>
+    <dd>교합기 탭이 열려 있는 동안은 켜져 있습니다. 탭을 모두 닫으면 몇 초 뒤 스스로 꺼지니 따로 끌 필요가 없습니다. 그래도 직접 끄고 싶으면 작업 관리자에서 <b>VirtualArticulator_2.0beta6</b>를 끝내면 됩니다.</dd>
+    <dt>실행했는데 아무 일도 안 일어나요.</dt>
+    <dd>브라우저가 뜨기까지 몇 초 걸립니다(새로 받은 exe의 첫 실행은 20~30초). 시작하지 못한 경우에는 이유를 적은 알림 창이 뜹니다.</dd>
+    <dt>exe가 처음 한 번 유난히 느려요.</dt>
+    <dd>새로 받은 exe의 첫 실행은 백신 검사 때문에 20~30초쯤 걸릴 수 있습니다. 두 번째부터는 빨라집니다.</dd>
+  </dl>
+</section>
+
+<section id="license">
+  <h2>7. 저작권과 사용 조건</h2>
+  <p><b>© 2026 이규형</b></p>
+  <p>진료·교육 목적으로 무료로 쓰고, 원본 그대로 다른 분께 나누어 주셔도 됩니다. 저작권자의 허락 없이 판매하거나 고쳐서 배포할 수 없습니다.</p>
+  <p>제작 도움: Claude, GPT</p>
+  <p class="note">3Shape, exocad 등 제품 이름은 각 회사의 상표이며, 이 프로그램은 그 회사들과 관계가 없습니다.</p>
+  <p>3D 표시에는 three.js를 씁니다. 위 조건은 three.js에는 적용되지 않으며, three.js는 아래 MIT License를 따릅니다.</p>
+  <pre lang="en" style="white-space:pre-wrap;font-size:12px;line-height:1.5">The MIT License
+
+Copyright © 2010-2023 three.js authors
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the &quot;Software&quot;), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in
+all copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED &quot;AS IS&quot;, WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
+THE SOFTWARE.</pre>
+</section>
+
+<footer>© 2026 이규형 · 가상 교합기 · 사용 설명서 간단판 (2026-10-14, 바이트스캔 처리·교두감합위 고정 2026-10-19)</footer>
+</main>
+</body>
+</html>

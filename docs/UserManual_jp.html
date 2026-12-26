@@ -1,0 +1,588 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>バーチャル咬合器 取扱説明書</title>
+<style>
+:root{
+  --bg:#f3f2ee; --panel:#ffffff; --ink:#1d1c1a; --ink2:#52514e; --muted:#8a877f; --line:#e3e0d9; --soft:#f6f5f2;
+  --accent:#2a78d6; --accent-weak:#e6f0fb; --warn:#b4471b; --warn-weak:#fdf0e9; --ok:#1d7a3e;
+  --r:#2a78d6; --l:#eb6834; --pro:#008300; --red:#d62020; --amb:#e8b100; --mag:#b0129e;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);
+  font:15px/1.75 "Yu Gothic UI","Meiryo","Hiragino Sans",system-ui,sans-serif}
+main{max-width:880px;margin:0 auto;padding:28px 16px 80px}
+header{margin-bottom:20px}
+header h1{font-size:26px;margin:0 0 4px;letter-spacing:-.01em}
+header .sub{color:var(--ink2)}
+header .meta{color:var(--muted);font-size:13px;margin-top:6px}
+nav.toc{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:12px 18px;margin:18px 0 26px;font-size:14px}
+nav.toc b{display:block;margin-bottom:4px}
+nav.toc ol{margin:0;padding-left:20px;columns:2;column-gap:28px}
+nav.toc a{color:var(--accent);text-decoration:none}
+nav.toc a:hover{text-decoration:underline}
+section{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:6px 24px 18px;margin:0 0 18px}
+h2{font-size:20px;margin:18px 0 10px;padding-bottom:6px;border-bottom:1px solid var(--line)}
+h3{font-size:16px;margin:20px 0 6px;display:flex;align-items:center;gap:8px}
+p{margin:6px 0}
+ul,ol{margin:6px 0;padding-left:22px}
+li{margin:3px 0}
+.btn{display:inline-block;border:1px solid var(--line);background:var(--soft);border-radius:6px;padding:0 7px;font-size:13.5px;line-height:1.6;white-space:nowrap}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:#fff}
+code,.file{font-family:inherit;background:var(--soft);border:1px solid var(--line);border-radius:5px;padding:0 5px;font-size:14px;white-space:nowrap}
+.n{display:inline-flex;align-items:center;justify-content:center;flex:none;width:22px;height:22px;border-radius:50%;
+  background:var(--ink);color:#fff;font-size:12.5px;font-weight:700;line-height:1}
+.note{color:var(--ink2);font-size:14px}
+.muted{color:var(--muted)}
+.callout{border-radius:10px;padding:10px 14px;margin:12px 0;font-size:14.5px}
+.callout.time{background:var(--warn-weak);border:1px solid #f1d3c3}
+.callout.time b:first-child{color:var(--warn)}
+.callout.info{background:var(--accent-weak);border:1px solid #cfe0f5}
+.cards{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:10px 0}
+.card{border:1px solid var(--line);border-radius:10px;padding:10px 14px;background:var(--soft)}
+.card .fn{font-weight:700;font-size:15.5px}
+.card p{font-size:14px;margin:4px 0 0}
+table{border-collapse:collapse;width:100%;margin:8px 0;font-size:14px}
+th,td{border-bottom:1px solid var(--line);padding:6px 8px;text-align:left;vertical-align:top}
+th{color:var(--ink2);font-weight:600;background:var(--soft)}
+td.num{white-space:nowrap;font-variant-numeric:tabular-nums}
+.dot{display:inline-block;width:11px;height:11px;border-radius:50%;vertical-align:-1px;margin-right:4px;border:1px solid #0002}
+.steps{counter-reset:s;list-style:none;padding-left:0}
+.steps li{counter-increment:s;position:relative;padding-left:32px;margin:7px 0}
+.steps li::before{content:counter(s);position:absolute;left:0;top:2px;width:22px;height:22px;border-radius:50%;background:var(--accent);color:#fff;
+  font-size:12.5px;font-weight:700;display:flex;align-items:center;justify-content:center}
+
+/* 화면 배치도 */
+.mock{display:grid;grid-template-columns:1fr 226px;border:1px solid #c9c5bb;border-radius:10px;overflow:hidden;margin:12px 0 6px;font-size:12.5px;line-height:1.4;background:var(--bg)}
+.mv{position:relative;min-height:330px}
+.mv .tag{position:absolute;background:#fff;border:1px solid var(--line);border-radius:7px;padding:5px 8px;display:flex;gap:6px;align-items:flex-start;box-shadow:0 1px 4px #0000000d}
+.mv .viewbar{left:8px;top:8px;right:8px;flex-wrap:wrap}
+.mv .hud{left:8px;top:58px;width:170px}
+.mv .legend{right:8px;top:58px}
+.mv .scene{position:absolute;left:50%;top:52%;transform:translate(-50%,-50%);color:var(--muted);text-align:center;font-size:13px}
+.mv .scene svg{display:block;margin:0 auto 4px}
+.mv .drawer{left:0;right:0;bottom:0;border-radius:0;border-width:1px 0 0;box-shadow:none;background:#fffffff2}
+.mp{background:#fff;border-left:1px solid var(--line);padding:8px}
+.mp .row{display:flex;gap:6px;align-items:center;padding:6px 4px;border-bottom:1px solid var(--line)}
+.mp .row:last-child{border-bottom:0}
+.mp .row.title{font-weight:700;font-size:12px;border-bottom:0;padding-bottom:2px}
+.mp .fold{color:var(--muted);font-size:11.5px;margin-left:auto}
+.caption{font-size:13px;color:var(--muted);margin-bottom:6px}
+
+figure.axis{margin:12px 0;display:grid;grid-template-columns:minmax(0,360px) 1fr;gap:16px;align-items:center}
+figure.axis svg{width:100%;height:auto;background:#fff;border:1px solid var(--line);border-radius:8px}
+figure.axis svg text{font-family:inherit;font-size:10.5px;fill:var(--muted)}
+figure.axis figcaption{font-size:14px;color:var(--ink2)}
+
+.faq dt{font-weight:700;margin-top:12px}
+.faq dd{margin:2px 0 0 0;color:var(--ink2)}
+footer{color:var(--muted);font-size:13px;text-align:center;margin-top:26px}
+
+@media (max-width:640px){
+  body{font-size:14.5px}
+  section{padding:4px 16px 14px}
+  nav.toc ol{columns:1}
+  .cards{grid-template-columns:1fr}
+  .mock{grid-template-columns:1fr}
+  .mp{border-left:0;border-top:1px solid var(--line)}
+  figure.axis{grid-template-columns:1fr}
+  table{font-size:13px}
+}
+@media print{
+  body{background:#fff}
+  section{break-inside:avoid-page;border-color:#ccc}
+  nav.toc{display:none}
+}
+</style>
+</head>
+<body>
+<main>
+
+<header>
+  <h1>バーチャル咬合器 取扱説明書</h1>
+  <div class="sub">上下顎のスキャン(STL・PLY)を平均値咬合器にマウントし、下顎を動かしながら、どこが接触してどこが離れるかを見るプログラムです。</div>
+  <div class="meta"><b>2.0 beta 6(試験版) · 2026-12-25 · <a href="#m-ref">参考STLを作る</a>を追加、各欄を折りたたんで開始、exocad のファイル名に対応、新しい版のお知らせ</b><br>簡易版 · 2026-12-15 · 患者さんのファイルはこのPCの中だけで読み込み、どこにも送信しません。</div>
+</header>
+
+<nav class="toc">
+  <b>目次</b>
+  <ol>
+    <li><a href="#start">はじめに</a></li>
+    <li><a href="#first">最初の一症例</a></li>
+    <li><a href="#layout">画面の見取り図</a></li>
+    <li><a href="#menus">各部の説明</a></li>
+    <li><a href="#colors">色の見方</a></li>
+    <li><a href="#trouble">困ったときは</a></li>
+    <li><a href="#license">著作権と利用条件</a></li>
+  </ol>
+</nav>
+
+<!-- ───────────────────────── 1 ───────────────────────── -->
+<section id="start">
+  <h2>1. はじめに</h2>
+
+  <h3>準備:症例フォルダを一つ</h3>
+  <ul>
+    <li>上顎・下顎のスキャンファイル(STL または PLY)が、<b>症例フォルダの直下</b>に入っている必要があります。その中のサブフォルダにあるファイルは読み込みません。</li>
+    <li>上顎と下顎が<b>少なくとも一つずつ</b>必要です。補綴物(クラウン、プロビジョナルなど)のファイルも同じフォルダに入れておけば、一緒に読み込みます。バイトスキャン以外のファイルは、<b>名前でスキャンと補綴物を分けます</b>(下の表)。この区別によって重なりの扱いが変わるので、症例を開いたら、まず<a href="#m-model">[モデル]</a>の一覧で正しく分かれているか確かめてください。
+      <table>
+        <tr><th style="width:18%"></th><th>スキャンとみなす名前</th><th>補綴物とみなす名前</th></tr>
+        <tr><td><b>3Shape</b></td><td><code>scan</code> が入った名前(例:<code>Upper_PreparationScan.stl</code>)</td><td>そのほかの名前</td></tr>
+        <tr><td><b>exocad</b></td><td><code>…-upperjaw.stl</code>、<code>…-lowerjaw.stl</code>、<code>…-antagonist.stl</code>。同じ症例の <code>…_cad</code> ファイルがあるときの <code>症例.stl</code>、<code>症例-25.stl</code></td><td><code>…_cad.stl</code></td></tr>
+      </table></li>
+    <li>exocad の症例の <code>-situ</code>(元の形)、<code>-gingiva</code>(歯肉)、<code>-marker</code>(スキャンボディ)のファイルは本スキャンと重なるので、<b>チェックを外した状態で</b>開きます。<code>-waxup</code> も、同じ顎に <code>_cad</code> の補綴物があれば外しておきます。必要なら[モデル]でチェックしてください。exocad が STL ではなく OFF 形式で保存したファイルは読み込めません。</li>
+    <li>どのファイルが上顎でどれが下顎かは、プログラムが判断します。間違っていれば、あとで<a href="#m-model">[モデル]</a>で変えられます。</li>
+    <li>3Shape が書き出す<b>バイトスキャン</b>(ファイル名に <code>Bite</code> が入った、頬側からスキャンした咬合記録。例:<code>BiteScan</code>、<code>BiteScan2</code>)が一緒に入っていてもかまいません。バイトスキャンは接触計算から外し、上下顎は<b>3Shape や exocad が書き出した位置関係のまま</b>使います — <a href="#m-bite">[バイトスキャン]</a>。</li>
+  </ul>
+
+  <h3>方法 A — フォルダをアイコンの上にドラッグする</h3>
+  <p>エクスプローラーで症例フォルダをつかみ、次のアイコンの<b>上に落とす</b>と、その症例がすぐに開きます。</p>
+  <div class="cards">
+    <div class="card"><div class="fn">VirtualArticulator_2.0beta6.exe</div><p>この版の実行ファイルは一つです。ほかに何もインストールする必要はありません。</p></div>
+  </div>
+
+  <h3>方法 B — 先にプログラムを起動して[フォルダを開く…]</h3>
+  <ol class="steps">
+    <li><span class="file">VirtualArticulator_2.0beta6.exe</span> をダブルクリックします。</li>
+    <li>ブラウザに「バーチャル咬合器」の最初の画面が出たら、中央の <span class="btn primary">フォルダを開く…</span> を押します(右上にも同じボタンがあります)。</li>
+    <li>フォルダ選択ウィンドウで症例フォルダを選び、確定します。</li>
+  </ol>
+  <div class="callout time">
+    <b>⏱ フォルダ選択ウィンドウは、出るまでに10秒ほどかかることがあります。</b><br>
+    画面に「フォルダ選択ウィンドウを開いています…」と出ている間は、そのままお待ちください。待っている間はボタンがロックされるので、何度押してもウィンドウが重なって開くことはありません。
+    しばらく待っても見えないときは、ほかのウィンドウの後ろに隠れていることがあります。ブラウザをいったん最小化してみてください。
+    ウィンドウはマウスのあるモニターに出ます。2回目からは、最後に開いた症例の一つ上のフォルダから始まるので、隣の症例を選びやすくなっています。
+  </div>
+
+  <h3>言語を選ぶ</h3>
+  <p>右側のパネルの一番上にある <span class="btn">한국어</span> <span class="btn">English</span> <span class="btn">日本語</span> ボタンで選びます。最初はブラウザの言語に従い、一度選ぶとそのブラウザが覚えています。言語を変えると画面を開き直します。フォルダから開いた症例は自動で読み込み直しますが(画面にドラッグ&amp;ドロップしたファイルは開き直す必要があります)、変更した設定と咬合紙の記録は最初の状態に戻ります。取扱説明書も、選んだ言語で開きます。</p>
+
+  <h3>開いたあとは</h3>
+  <ul>
+    <li><b>出てくるのはブラウザの画面だけです。</b>プログラム本体は見えない所で動いています。ブラウザが開くまで数秒かかるので、何度もクリックせずに少しお待ちください。</li>
+    <li><b>終わるときは、ブラウザの咬合器のタブ(ウィンドウ)を閉じるだけです。</b>咬合器のタブがすべて閉じられると、数秒後にプログラムも自動で終了します。</li>
+    <li>モデルを読み込むと、咬合平面と切歯点を自動で見つけて咬合器にマウントします。症例の大きさによって、数秒から十数秒かかります。</li>
+    <li>STL・PLY ファイルをブラウザの画面に直接ドラッグ&amp;ドロップしても開けます。</li>
+  </ul>
+  <div class="callout info">
+    <b>インターネット接続は必要ありません。</b>3D表示の部品(three.js)まで、すべてプログラムの中に入っています。必要なのはブラウザだけで、患者さんのファイルがこのPCの外に出ることはありません。<br>
+    <b>新しい版のお知らせ</b> — インターネットにつながっていれば、起動時に xangleonline.com の最新の版番号を読み、より新しい版があるときだけ右上で知らせます。読むのは版番号だけで、患者さんのファイルや症例名は送りません。自動ではインストールしないので、[ホームページで入手]からご自身で入手してください。試験版では、新しい試験版と正式版の両方を知らせます。
+  </div>
+</section>
+
+<!-- ───────────────────────── 2 ───────────────────────── -->
+<section id="first">
+  <h2>2. 最初の一症例(5分)</h2>
+  <ol class="steps">
+    <li>症例を開きます(上の1番)。右側の各欄は折りたたまれているので、見出しを押して開きます。</li>
+    <li>バイトスキャンのある症例なら、<a href="#m-bite">[バイトスキャン]</a>の欄で、バイトスキャンと上下顎スキャンとの距離と、一致した面の割合を見ます。3Shape の二症例で、距離は 0.10~0.15 mm でした — 参考値であり、合格の基準ではありません。</li>
+    <li>画面上部の <span class="btn">下顎咬合面</span> を押し、三つの点が正しい位置にあるかを見ます。
+      <span class="dot" style="background:#1d1c1a"></span>切歯点 · <span class="dot" style="background:var(--r)"></span>右側最後方臼歯 · <span class="dot" style="background:var(--l)"></span>左側最後方臼歯。
+      ずれていれば、<a href="#m-mount">[手動で指定(3点)]</a>で指定し直します。片側や前歯部だけをスキャンした症例では、点の代わりに歯を指定するボックスが先に出ます — <a href="#m-part">部分歯列のマウント</a>をご覧ください。</li>
+    <li>右側の<a href="#m-move">[下顎運動]</a>で <span class="btn">右側方</span> を選び、スライダーをゆっくり動かしてみます。左上の数値ボックスの一番下に判定が出ます(緑の文字は警告すべき接触がないこと、オレンジの ⚠ は確認したい接触があることを示します。患者さんの咬合が正常かどうかを判定するものではありません)。</li>
+    <li><a href="#m-paper">[バーチャル咬合紙]</a>で <span class="btn primary">記録を実行</span> を押します。運動ごとに色の印記が付き、画面の下に臼歯離開グラフが開きます。</li>
+    <li>補綴物を外して支台歯どうしを見たいときは、<a href="#m-model">[モデル]</a>でそのファイルのチェックを外し、もう一度記録します。</li>
+  </ol>
+</section>
+
+<!-- ───────────────────────── 3 ───────────────────────── -->
+<section id="layout">
+  <h2>3. 画面の見取り図</h2>
+  <div class="caption">番号は、下の「4. 各部の説明」の番号と同じです。</div>
+  <div class="mock" role="img" aria-label="画面の配置図:左は3D画面、右は設定パネル">
+    <div class="mv">
+      <div class="tag viewbar"><span class="n">1</span><span>視点ボタン(正面・側面・咬合面など)・断面表示・距離計測・キャプチャ</span></div>
+      <div class="tag hud"><span class="n">2</span><span>数値ボックス<br><span class="muted">運動量 · 顆頭の移動 · 部位別の間隙 · 判定</span></span></div>
+      <div class="tag legend"><span>咬合紙の凡例<br><span class="muted">(記録のあと)</span></span></div>
+      <div class="scene">
+        <svg width="150" height="78" viewBox="0 0 150 78" aria-hidden="true">
+          <path d="M20 30 Q75 -6 130 30" fill="none" stroke="#c9bfae" stroke-width="12" stroke-linecap="round"/>
+          <path d="M24 50 Q75 18 126 50" fill="none" stroke="#bfb6a6" stroke-width="12" stroke-linecap="round"/>
+          <circle cx="12" cy="66" r="6" fill="var(--r)"/><circle cx="138" cy="66" r="6" fill="var(--l)"/>
+        </svg>
+        3D画面 — マウスで回転
+      </div>
+      <div class="tag drawer"><span class="n">3</span><span>臼歯離開グラフ <span class="muted">(画面の下に開くパネル — 右下のボタン)</span></span></div>
+    </div>
+    <div class="mp">
+      <div class="row title">右側の設定パネル</div>
+      <div class="row"><span class="n">4</span>フォルダを開く · 新しい窓</div>
+      <div class="row"><span class="n">5</span>モデル</div>
+      <div class="row"><span class="n">6</span>バイトスキャン<span class="fold">あるときのみ</span></div>
+      <div class="row"><span class="n">7</span>マウント(平均値)</div>
+      <div class="row"><span class="n">8</span>下顎運動</div>
+      <div class="row"><span class="n">9</span>バーチャル咬合紙</div>
+      <div class="row"><span class="n">10</span>参考STL</div>
+      <div class="row"><span class="n">11</span>断面表示</div>
+      <div class="row"><span class="n">12</span>距離計測</div>
+      <div class="row"><span class="n">13</span>表示</div>
+      <div class="row"><span class="n">14</span>計算方法と限界</div>
+    </div>
+  </div>
+  <p class="note">パネルの各欄は、見出しを押すと折りたたんだり開いたりできます。最初はすべて折りたたまれています。[バイトスキャン]は、バイトスキャンのある症例でだけ現れます。</p>
+</section>
+
+<!-- ───────────────────────── 4 ───────────────────────── -->
+<section id="menus">
+  <h2>4. 各部の説明</h2>
+
+  <h3 id="m-view"><span class="n">1</span>3D画面と視点ボタン</h3>
+  <ul>
+    <li><b>マウス</b> — 左ボタンでドラッグすると回転、右ボタンでドラッグすると移動、ホイールで拡大・縮小します。</li>
+    <li><b>視点ボタン</b> — 押すと決まった方向に向きます。<span class="btn">下顎咬合面</span> は上顎を、<span class="btn">上顎咬合面</span> は下顎を一時的に隠します。ほかの視点を押すと、両方とも再び表示されます。</li>
+    <li><b>キャプチャ</b> — 視点ボタンの列の一番右にあります。押すと、いま見えている3D画面が画像として<b>コピー</b>されます。文書、スライド、チャット、カルテのメモなど、貼り付けたい場所で <b>Ctrl+V</b> を押してください。
+      <ul>
+        <li>3D画面とその上の数値ボックス・凡例が入り、臼歯離開グラフ・断面のウィンドウを開いているときや、計測した距離があるときは、それらも入ります。ボタンと右側の設定パネルは入りません。そのため<b>症例フォルダの名前(患者さんの名前)は画像に入りません。</b>ただし、口腔内スキャンの画像そのものも患者さんの資料なので、外部に送るときは注意してください。</li>
+        <li>見えているとおりに写るので、先に視点と下顎の位置を決めてから押してください。画面が大きいと1~2秒かかります。「画面をコピーしました」と出てから貼り付けてください。</li>
+        <li>ブラウザがコピーを許可しない環境では、代わりに画像ファイル(<code>咬合器_キャプチャ_日付_時刻.png</code>)としてダウンロードフォルダに保存します。</li>
+      </ul>
+    </li>
+    <li><b>画面の中の咬合器</b> — 上顎は固定され、下顎だけが動きます。顆頭は球で示します(<span class="dot" style="background:var(--r)"></span>右 R、<span class="dot" style="background:var(--l)"></span>左 L)。灰色の線は前方運動の顆路、色付きの破線は非作業側の顆路、灰色の破線の三角形はボンウィル三角です。フレーム・支柱・石膏などの咬合器本体は装飾で、<a href="#m-show">[表示]</a>で消せます。</li>
+  </ul>
+
+  <h3 id="m-hud"><span class="n">2</span>数値ボックス(左上)</h3>
+  <ul>
+    <li><b>一番上の行</b>:いま行っている運動と、顆頭の移動量。</li>
+    <li><b>切歯点の移動</b>:側方 · 前方 · 垂直(mm)。</li>
+    <li><b>右顆頭 · 左顆頭</b>:前後 · 上下 · 左右の移動量。側方運動中は(作業側)/(非作業側)が付きます。</li>
+    <li><b>右側臼歯部 · 左側臼歯部 · 前歯部(犬歯を含む)</b>:その部位で最も狭い間隙(咬合平面に垂直に測った値)です。接触の基準以内になると赤い<b style="color:var(--red)">接触</b>に、許容値より深く重なるとマゼンタの<b style="color:var(--mag)">食い込み</b>(干渉)に変わります。モデルどうしが重なっているという意味で、実際の咬合干渉かどうかは口腔内で確かめてください。</li>
+    <li><b>一番下の判定</b>:
+      <span style="color:var(--ok);font-weight:700">臼歯部離開 — 犬歯誘導</span>、
+      <span style="color:var(--ok);font-weight:700">作業側臼歯の接触 — グループファンクション</span>、
+      <span style="color:var(--warn);font-weight:700">⚠ 非作業側(左または右)臼歯の接触</span>、
+      <span style="color:var(--warn);font-weight:700">⚠ 前方運動中の臼歯接触</span> など。<br>この判定は、切歯点からの距離で分けた部位の間隙だけを見て付けた名前です。犬歯誘導かグループファンクションかは、どの歯が誘導しているか、作業側で複数の歯が同時に当たっているかを接触点で見て、ご自身で判断してください。</li>
+    <li><b>スキャンになし</b> — 部分歯列の症例で、その部位にスキャンした歯がないという意味です。誘導する歯(側方運動では作業側の犬歯、前方運動では切歯)や作業側の臼歯部がスキャンにないと、その運動では犬歯誘導やグループファンクションの判定をせず、判定しない理由を表示します。</li>
+  </ul>
+
+  <h3 id="m-graph"><span class="n">3</span>臼歯離開グラフ(画面の下)</h3>
+  <p><a href="#m-paper">[バーチャル咬合紙]</a>で記録すると自動で開きます。閉じたあとでもう一度見るには、右下の <span class="btn">臼歯離開グラフ ▴</span> を押します。前方運動 · 右側方運動 · 左側方運動の三つに分かれています。</p>
+  <figure class="axis">
+    <svg viewBox="0 0 340 178" role="img" aria-label="軸の見方の例:0 が上にあり、下に行くほど離開量が大きい">
+      <text x="160" y="13" text-anchor="middle">切歯点の水平移動 (mm)</text>
+      <g text-anchor="middle"><text x="40" y="33">0</text><text x="92" y="33">1</text><text x="144" y="33">2</text><text x="196" y="33">3</text><text x="248" y="33">4</text><text x="300" y="33">5</text></g>
+      <line x1="40" x2="300" y1="40" y2="40" stroke="#c9c5bb"/>
+      <line x1="40" x2="300" y1="95" y2="95" stroke="#eeece6"/>
+      <line x1="40" x2="300" y1="150" y2="150" stroke="#eeece6"/>
+      <g text-anchor="end"><text x="34" y="43">0.0</text><text x="34" y="98">1.0</text><text x="34" y="153">2.0</text></g>
+      <line x1="40" x2="300" y1="43" y2="43" stroke="#8a877f" stroke-dasharray="3 3"/>
+      <path d="M40 41 L300 136" fill="none" stroke="var(--r)" stroke-width="2"/>
+      <path d="M40 41 L118 43 L300 118" fill="none" stroke="var(--l)" stroke-width="2"/>
+      <line x1="82" y1="118" x2="80" y2="48" stroke="var(--l)" stroke-width="1" stroke-dasharray="2 2"/>
+      <text x="44" y="131" style="fill:var(--l)">オレンジが点線上 = 臼歯が接触</text>
+      <path d="M322 60 L322 140" stroke="#52514e" stroke-width="1.4" marker-end="url(#ah)"/>
+      <defs><marker id="ah" markerWidth="8" markerHeight="8" refX="4" refY="7" orient="auto"><path d="M0 0 L8 0 L4 8 z" fill="#52514e" transform="rotate(-90 4 4)"/></marker></defs>
+      <text x="330" y="100" text-anchor="middle" transform="rotate(90 330 100)" style="fill:#52514e">離開量が増える</text>
+    </svg>
+    <figcaption>
+      <b>横軸(上)</b> — 下顎が実際に動き始めた位置を 0 として、切歯点が水平に動いた距離(mm)。補綴物が高く、開いた状態から始まる症例では、その開いた位置が 0 です。<br>
+      <b>縦軸</b> — 左右それぞれの臼歯部で最も狭い間隙(mm)。<b>0 が上にあり、下に行くほど大きく離開しています</b>。下顎が下がる方向と同じ向きに描いています。<br>
+      <span class="dot" style="background:var(--r)"></span>青 = 右側臼歯部、<span class="dot" style="background:var(--l)"></span>オレンジ = 左側臼歯部、点線 = 接触の基準。<br>
+      <span class="muted">この図は見方を示す例です。</span>
+    </figcaption>
+  </figure>
+  <ul>
+    <li>曲線の上にマウスを置くと、その位置の値(左右の臼歯部、前歯部)が出ます。</li>
+    <li><span class="btn">表で見る</span> を押すと、切歯点が水平に 0.5 · 1 · 2 · 3 mm 動いたときの間隙が表で出ます。</li>
+    <li>部分歯列の症例では、スキャンにある側の曲線だけを描きます。誘導する歯がスキャンにない運動には、離開が実際より小さく出ることがあるという案内が付きます。</li>
+  </ul>
+
+  <h3 id="m-open"><span class="n">4</span>症例を開く・閉じる</h3>
+  <ul>
+    <li><span class="btn primary">フォルダを開く…</span> — いまのウィンドウで別の症例を開きます。前の症例の記録は消えます。</li>
+    <li><span class="btn">新しいウィンドウで開く…</span> — ウィンドウをもう一つ出して別の症例を開きます。二つの症例を並べて比べるときに使います。ブロックされたら、アドレスバー右側のポップアップブロックの表示を押して許可してください。</li>
+    <li><span class="btn">閉じる</span> — いまの症例を閉じて、モデルのない最初の画面に戻ります。記録・軌跡・下顎の位置も消えます(ファイルはそのままなので、もう一度開けます)。プログラムは終了しないので、続けて別の症例を開けます。</li>
+    <li>ボタンの下の灰色の文字は、いま開いている症例フォルダの名前です。</li>
+    <li><span class="btn">取扱説明書</span> — パネルの右上にあります。押すと、この説明書が新しいタブで開きます。説明書は exe の中にも入っているので、exe だけを別のPCに移しても開けます。フォルダにある <span class="file">UserManual_jp.html</span> を直接開いても同じ内容です。</li>
+  </ul>
+
+  <h3 id="m-model"><span class="n">5</span>モデル</h3>
+  <ul>
+    <li>読み込んだファイルが一行ずつ並びます。</li>
+    <li><b>チェックを外す</b> — そのファイルが画面と接触計算の両方から外れます。たとえば、補綴物を外して支台歯どうしを見るときに使います。</li>
+    <li><b>右の欄</b>(上顎スキャン・上顎補綴・下顎スキャン・下顎補綴・バイト) — 自動の判断が間違っているときに変えます。変えると、バイトスキャンの適合と基準点を測り直します。名前に <code>bite</code> が入ったファイルはバイトスキャンとみなし、残りは名前と位置で分けます。</li>
+    <li><b>バイトスキャンの行</b> — 先頭に番号(1、2 …、名前順)が付きます。バイトスキャンには上下両方の面が入っているので接触計算には使わず、位置関係の確認にだけ使います。チェックすると、画面に<a href="#m-bite">適合カラー</a>で重ねて表示します(最初はオフ)。</li>
+    <li><b>色</b> — スキャンは灰褐色、補綴物はクリーム色で表示します。色情報のある PLY はスキャンの色のまま表示します。色そのものは計算に影響しませんが、<b>スキャンか補綴物かは計算にも使います</b> — 補綴物が関わる接触には、スキャンの余裕を適用しません。</li>
+  </ul>
+
+  <h3 id="m-bite"><span class="n">6</span>バイトスキャン <span class="muted" style="font-weight:400;font-size:14px">(あるときのみ)</span></h3>
+  <p><b>上下顎は、CAD(3Shape・exocad)が書き出した位置関係をそのまま使います。</b>3Shape は書き出すときにすでにバイトで上下顎を合わせており、作成者がその位置関係で補綴物を製作してきた経験から、そう決めました。exocad も上下顎のスキャンを互いに合わせて保存するよう定めていますが、実際の exocad の症例ではまだ確かめていません。口腔内の咬合と合っているかは、症例ごとに確かめてください。バイトスキャンは接触計算から外し、その位置関係にどれだけ合っているかの確認と、比較用に合わせ直すときにだけ使います。</p>
+  <ul>
+    <li><b>バイトごとの適合</b> — 例:<code style="white-space:normal">バイト 1 · 左側 — 上顎 0.10 · 下顎 0.12 mm (一致した面 42% · 34%)</code>。数値は、バイトスキャンの面からその顎のスキャンの面までの距離(0.3 mm 以内に合った部分だけで求めた二乗平均平方根、RMS)です。一致した面は、バイトスキャンの面全体のうち、その顎にそれだけ近く合った割合です(残りは反対の顎・歯肉・頬などなので、100% にはなりません)。左側・右側は、そのバイトスキャンがある側です。3Shape の二症例では 0.10~0.15 mm でした。</li>
+    <li><b>バイトスキャンを重ねて表示(適合カラー)</b> — バイトスキャンを画面に重ね、最も近い上下顎スキャンの面までの距離で色を付けます(<a href="#colors">色の見方</a>)。咬合面の視点では隠れます。バイトスキャンは採得した位置の記録なので、下顎を動かすと下側がずれて見えるのは正常です。</li>
+    <li>バイトスキャンが上下顎スキャンにほとんど接していないとき(別々の座標系で書き出されたファイル)は、そのことを知らせます。その場合も、位置関係は書き出された座標のままです。</li>
+  </ul>
+  <h3 style="font-size:15px">比較用:<span class="btn">バイトに合わせ直して比較…</span></h3>
+  <p>押すと、CAD の位置関係はそのままにして、バイトスキャンを基準に上下顎のスキャンを<b>それぞれ</b>合わせ直した結果を計算します(3~6秒)。そのあとボタンが現れ、切り替えて見られます。補綴物のファイルは、同じ顎のスキャンと一緒に動きます。</p>
+  <table>
+    <tr><th style="width:30%">ボタン</th><th>意味</th></tr>
+    <tr><td><b>CAD の位置関係(標準)</b></td><td>書き出された座標のまま。いつでもここに戻れます。</td></tr>
+    <tr><td><b>バイト 1+2 で再位置合わせ</b></td><td>二つのバイトスキャンを一緒に使って合わせ直した結果。</td></tr>
+    <tr><td><b>バイト 1 のみ · バイト 2 のみ</b></td><td>片側のバイトスキャンだけで合わせた結果。片側だけでは、反対側の臼歯の位置がうまく定まりません。</td></tr>
+  </table>
+  <ul>
+    <li><b style="color:var(--warn)">一致度が低い</b> — いま選んでいる位置関係では、そのバイトスキャンが、単独で合わせたときより目に見えて合っていないという意味です(距離が単独で合わせたときの 1.4 倍を超えるか、一致した面の割合がそのときの 60% 未満に減った場合)。かっこの中に、単独で合わせたときの値が出ます。</li>
+    <li><b>CAD の位置関係に対する下顎位の変化</b> — 再位置合わせを選んだとき、上顎に対して下顎が、下顎の切歯点と左右の最後方臼歯でどれだけ動いたか(mm)。3Shape の症例では 0.06~0.24 mm でした。</li>
+    <li><b>バイトを一つずつ使った場合の下顎位の違い</b> — 一つずつで合わせた結果どうしが、同じ三か所でどれだけ違うか。片側のバイトスキャンだけで合わせると反対側の臼歯の位置が定まりにくいので、左右の臼歯の差に注目してください。</li>
+    <li>モデルの欄で上顎/下顎/バイトを変えると、比較は消え、CAD の位置関係に戻ります。</li>
+  </ul>
+  <div class="callout info">
+    <b>咬頭嵌合位でもスキャンどうしは少し重なります — この咬合器は、その位置をそのまま咬頭嵌合位として使います。</b>バイトスキャンには頬側の面しか入っていないため、咬合面どうしの関係は直接にはわからず、合わせた上下顎スキャンの咬合面は互いに少し重なることがあります(3Shape の二症例で、臼歯部の重なりは垂直に 0.3~0.5 mm)。この重なりはスキャンの余裕とみなし、接触としてだけ数えます — <a href="#m-mount">[咬頭嵌合位 = スキャンの位置関係に固定]</a>。こうしないと、重なりが深い症例では下顎が開いた状態から始まってしまいます。ある症例では、下顎頬側前庭の薄いひれのようなスキャンノイズ(幅 0.2~0.4 mm、高さ 4~6 mm)が、上顎の咬頭に 1.85 mm 食い込んでいました。
+  </div>
+
+  <h3 id="m-mount"><span class="n">7</span>マウント(平均値)</h3>
+  <p>模型をどんな寸法で咬合器にマウントするかを決めます。三つのボタンから一つを選ぶか、スライダーで直接合わせます(右の数値欄に直接入力してもかまいません)。</p>
+  <table>
+    <tr><th style="width:26%">プリセット</th><th>内容</th></tr>
+    <tr><td><b>教科書の平均値</b> <span class="muted">(標準)</span></td><td>ボンウィル三角 100 mm の正三角形 · バルクウィル角 26° · 顆路傾斜角 30° · ベネット角 15°</td></tr>
+    <tr><td><b>CBCT 実測平均</b></td><td>Maggetti 2015 (n=120):三角形の側辺 103 mm · 底辺 100 mm · バルクウィル角 20°(顆路傾斜角とベネット角は教科書の値)</td></tr>
+    <tr><td><b>サイドシフトあり</b></td><td>教科書の値に、イミディエートサイドシフト 0.75 mm、ベネット角 7.5°</td></tr>
+  </table>
+  <table>
+    <tr><th style="width:26%">スライダー</th><th>意味</th><th style="width:19%">範囲 · 標準</th></tr>
+    <tr><td>ボンウィル三角の側辺</td><td>切歯点から顆頭までの距離</td><td class="num">85–120 · 100 mm</td></tr>
+    <tr><td>顆頭間距離</td><td>左右の顆頭の間の距離(三角形の底辺)</td><td class="num">80–125 · 100 mm</td></tr>
+    <tr><td>バルクウィル角</td><td>咬合平面とボンウィル三角のなす角</td><td class="num">5–35 · 26°</td></tr>
+    <tr><td>矢状顆路傾斜角</td><td>顆頭が前に出ながら下がる傾き。<b>咬合平面基準</b>です。FH 平面基準の値を使うときは、咬合平面が FH 平面に対して前下がりになっている通常の場合、両平面のなす角を<b>引いて</b>入れてください(前上がりなら足します)。</td><td class="num">0–60 · 30°</td></tr>
+    <tr><td>ベネット角</td><td>上から見たとき(水平面)、側方運動で非作業側の顆頭が通る道筋が矢状面となす角。プログレッシブサイドシフトの方向を決めます。</td><td class="num">0–30 · 15°</td></tr>
+    <tr><td>イミディエートサイドシフト(ISS)</td><td>側方運動の出だしで、下顎全体が作業側へすぐに滑る量</td><td class="num">0–2 · 0 mm</td></tr>
+  </table>
+  <ul>
+    <li><span class="btn">基準点を自動検出</span> — 下顎の切歯点と左右最後方臼歯の咬頭を、もう一度自動で探します。症例を開いたときに一度、自動で実行されます。</li>
+    <li><span class="btn">手動で指定(3点)</span> — 下顎の咬合面が出るので、画面上部に出る順番の案内に従って、① 下顎の切歯点(左右中切歯の切縁の間)→ ② 右側最後方の下顎臼歯の頬側咬頭頂 → ③ 左側最後方の下顎臼歯の頬側咬頭頂 の順にクリックします。<kbd>Esc</kbd> を押すと取り消します。</li>
+    <li><span class="btn">部分歯列を指定</span> — 片側や前歯部だけをスキャンした症例をマウントします。下の<a href="#m-part">部分歯列のマウント</a>をご覧ください。</li>
+    <li><b>正中線 = 歯列の左右対称軸</b>(標準でオン) — 歯列を左右に折り重ねて、最もよく重なる線を正中線とします。オフにすると、左右の臼歯の二点を結ぶ線の垂直二等分線を使います。左右の重なりが半分に満たないとき(部分スキャンなど)は、オンのままでもこの線を使います。</li>
+    <li><b>咬頭嵌合位 = スキャンの位置関係に固定</b>(標準でオン) — スキャンファイルが置かれた位置(CAD の位置関係)を、そのまま咬頭嵌合位として使います(比較用の再位置合わせを選ぶと、その位置が基準になります)。バイトを咬頭嵌合位以外の位置、たとえば中心位で採得した場合は、その位置が基準になるので注意してください。その位置でスキャンどうしが重なる深さはスキャンの余裕とみなし、上下の面がそれぞれ自分の余裕を持ったまま動きます。動いて当たるときは、許容する食い込みと、両方の面の余裕のうち、最も大きい値まで重なっても、食い込みとはみなしません。そのため、高い補綴物がなければ、<span class="btn">咬頭嵌合位へ</span> を押すと切歯点の移動が 0.00 になり、重なっていた所が接触(赤)として見えます。オフにすると、重なり全体を許容する食い込みだけで判断し、それより深ければ最初に当たる所まで下顎を開いて始まります。</li>
+    <li><b style="color:var(--warn)">⚠ 補綴物が高くなっています</b> — 補綴物のファイルが関わる接触には、余裕を適用しません。咬頭嵌合位で補綴物の面が許容する食い込みより深く重なると、この警告がマウントの欄と数値ボックスに出て、実際の咬合器と同じように、補綴物が先に当たって下顎が開いた状態から始まります。下顎は顆頭軸を中心に開くので、切歯点の開く量は重なりの深さとは一致しません。補綴物の上の赤い点が最初に見る所ですが、調整は口腔内で接触を確かめてから決めてください。</li>
+    <li>その下の灰色の説明は、基準点をどう決めたか、咬頭嵌合位でスキャンどうしがどれだけ重なっているか(最大の深さと部位)を示します。咬合平面に垂直な方向に測った値なので、急な斜面や薄いスキャンノイズでは実際より大きく出ます。</li>
+  </ul>
+
+  <h3 id="m-part" style="font-size:15px">部分歯列のマウント <span class="muted" style="font-weight:400;font-size:14px">(片側や前歯部だけをスキャンした症例)</span></h3>
+  <p>スキャンにある下顎の歯を3本以上指定すると、欠けた側を平均歯列で補って切歯点と正中線を推定し、咬合器に付けます。全顎や歯列の大部分をスキャンした症例は、これまでどおり自動でマウントされ、このボックスは出ません。</p>
+  <ol class="steps">
+    <li>症例を開くと、部分歯列かどうかを自動で見分け、画面の下に歯の番号のボックスを出します。出ないときは <span class="btn">部分歯列を指定</span> を押してください。</li>
+    <li>番号を選び、モデル上でその歯をクリックします。どこをクリックするかはボックスに出ます — 切歯は切縁の中央、犬歯は尖頭、小臼歯は頬側咬頭頂、大臼歯は近心頬側咬頭頂です。<b>下顎の歯だけ</b>を指定します。間違えたときは、同じ番号を選んでもう一度クリックしてください。</li>
+    <li>3本以上になったら <span class="btn primary">マウント</span> を押します。最後方の大臼歯 · 犬歯 · 切歯のように、離れた歯を選ぶほど正確です。</li>
+    <li>紫の破線が推定した下顎歯列です。破線が指定した歯を通り、反対側へ自然に続いているかを見てください。</li>
+    <li>患者さんの咬合平面や正中線と違うときは、<b>左右の傾き · 前後の傾き · 正中線の回転</b>のスライダーで直します(それぞれ ±15°)。指定した歯の中央を軸に回ります。</li>
+  </ol>
+  <table>
+    <tr><th>スキャンにある歯</th><th>左右の傾き</th><th>前後の傾き</th><th>正中線</th></tr>
+    <tr><td>切歯と犬歯だけ</td><td class="num">±2°</td><td class="num">±6°</td><td class="num">±2°</td></tr>
+    <tr><td>片側の臼歯から反対側の犬歯・小臼歯まで</td><td class="num">±2°</td><td class="num">±2°</td><td class="num">±2°</td></tr>
+    <tr><td>片側の臼歯から切歯まで(片顎半側)</td><td class="num">±4°</td><td class="num">±3°</td><td class="num">±2°</td></tr>
+    <tr><td>片側の臼歯から犬歯まで</td><td class="num">±5°</td><td class="num">±3°</td><td class="num">±3°</td></tr>
+    <tr><td>片側の臼歯だけ</td><td class="num">±7°</td><td class="num">±3°</td><td class="num">±3°</td></tr>
+  </table>
+  <p class="muted">推定誤差のおおよその大きさです。全顎症例5例を切り取り、全顎でマウントした結果と比べた値です。症例が少なく、もっと大きく外れたものもあったので(臼歯だけの場合、左右の傾きで最大17°)、参考値としてご覧ください。できれば犬歯と切歯まで含めてスキャンすることをお勧めします。</p>
+  <ul>
+    <li><b>誘導する歯がスキャンにないときは、結果をそのまま信じないでください。</b>たとえば臼歯だけをスキャンした場合は犬歯誘導がないので、残った臼歯が当たるまで下顎が閉じます。実際には離開する臼歯が当たっているように出ることがあるため、そのような運動は判定しません。</li>
+    <li>咬頭嵌合位の接触は、スキャンが置かれた位置で測るので、推定した傾きの影響は小さくなります。</li>
+    <li>片側の臼歯から反対側の小臼歯までスキャンした症例は、歯列の大部分とみなして従来の方法でマウントします。正中線がずれて見えるときは、<span class="btn">部分歯列を指定</span> を押してやり直してください。</li>
+  </ul>
+
+  <h3 id="m-move"><span class="n">8</span>下顎運動</h3>
+  <ul>
+    <li><b>運動ボタン</b> — <span class="btn">前方</span> <span class="btn">右側方</span> <span class="btn">左側方</span> <span class="btn">開口(蝶番運動)</span> <span class="btn">自由(パッド)</span></li>
+    <li><b>スライダー</b> — <b>顆頭</b>が動いた量(mm)です。側方運動では非作業側の顆頭の移動量、開口では顆頭軸まわりの回転角(°)です。切歯点がどれだけ動いたかは数値ボックスに出ます。スライダーを一度クリックすると、キーボードの矢印キーでも動かせます。前方・側方運動では1回押すごとに0.05 mm、動き始めの0～0.1 mmの範囲では0.01 mmずつ動きます。開口は0.1°ずつです。</li>
+    <li><b>自由(パッド)</b> — 現れた四角いパッドの上を押したままドラッグすると、下顎がその方向に動きます。上が前方、右が患者さんの右、左が患者さんの左です。黒い線が切歯点の軌跡です。</li>
+    <li><span class="btn">▶ 再生</span> 選んだ運動を自動で往復します · <span class="btn">咬頭嵌合位へ</span> 最初の位置に戻ります(補綴物が高いときは少し開いた位置) · <span class="btn">軌跡を消す</span></li>
+  </ul>
+  <table>
+    <tr><th style="width:26%">誘導の方式</th><th>意味</th></tr>
+    <tr><td><b>歯の誘導</b> <span class="muted">(標準)</span></td><td>切歯指導釘を上げた咬合器です。歯が当たるとおりに下顎が滑ります。</td></tr>
+    <tr><td><b>切歯指導板</b></td><td>歯の代わりに指導板が下顎を誘導します。前方傾斜と側方翼の角度をスライダーで決めます。このときマゼンタの点が見えたら、その位置で歯のモデルどうしが許容値より深く重なっています — たいていは、指導板の誘導が歯の誘導より緩いという意味です。</td></tr>
+    <tr><td><b>歯+指導板</b></td><td>先に当たったほうが誘導します。</td></tr>
+  </table>
+  <table>
+    <tr><th style="width:26%">接触の設定</th><th>意味</th><th style="width:19%">標準</th></tr>
+    <tr><td>許容する食い込み — 新たに当たる所・補綴物</td><td>スキャンのノイズ程度の重なりは、当たっただけとみなします。咬頭嵌合位ですでに重なっていたスキャンの面は、この値と両方の面の余裕のうち最も大きい値まで許容します。そのためこの値は、主に、余裕のない面どうしが新たに当たるときと、補綴物が当たるとき(咬頭嵌合位・運動中とも)に使います。「補綴物が高い」の基準もこの値です。</td><td class="num">0.05 mm</td></tr>
+    <tr><td>接触とみなす間隙</td><td>間隙がこの値以下なら接触とみなし、赤い点を付けます。</td><td class="num">0.05 mm</td></tr>
+    <tr><td>臼歯部の境界 — 切歯点から後方</td><td>切歯点からこの距離より後ろを臼歯部と数えます。数値ボックスの判定と離開グラフが、この境界を使います。歯を一本ずつ見分けているわけではないので、実際の犬歯と小臼歯の境界とは違うことがあります。</td><td class="num">9 mm</td></tr>
+    <tr><td>近接も黄色の点で</td><td>オンにすると、0.3 mm 以内に近づいた所も黄色の点で示します。</td><td class="num">オフ</td></tr>
+  </table>
+
+  <h3 id="m-paper"><span class="n">9</span>バーチャル咬合紙</h3>
+  <ul>
+    <li><span class="btn primary">記録を実行</span> — 前方 · 右側方 · 左側方の順に切歯点で 6 mm まで動かし、当たった所を運動ごとの色で印記します。咬頭嵌合位は最後に重ねて印記します。</li>
+    <li>色:<span class="dot" style="background:#1d1c1a"></span>咬頭嵌合位 <span class="dot" style="background:var(--pro)"></span>前方 <span class="dot" style="background:var(--r)"></span>右側方 <span class="dot" style="background:var(--l)"></span>左側方。下のチェックで運動ごとに表示・非表示を切り替えます。</li>
+    <li><b>現在の接触・重なり(リアルタイムの赤い点)</b>(標準でオン) — 咬合紙の印記とは別に、いまの位置で上下が接触または重なっている所に付く <span class="dot" style="background:var(--red)"></span>赤い点(深く食い込んだ所は <span class="dot" style="background:var(--mag)"></span>マゼンタ)の表示を切り替えます。咬頭嵌合位では、スキャンどうしが重なった面全体が赤く覆われてほかの印記が隠れるので、咬合紙の印記を見るときはオフにしてください。点を隠すだけで、接触計算と数値ボックスの値は変わりません。黄色の近接点は、<a href="#m-move">[下顎運動]</a>で別に切り替えます。記録を実行していないときにも使えます。</li>
+    <li>記録が終わると要約が出ます。運動ごとに、切歯点が何 mm 動いた所から臼歯が離れ、その後は当たらないか(「最初から離開」「最後まで接触」など)を示します。</li>
+    <li><b>近接マップ</b>(チェックすると表示) — 記録の間に、上下の面が<b>最も近づいたときの間隙</b>を帯で塗ります:<span class="dot" style="background:#78149a"></span>0.05 mm 以内 <span class="dot" style="background:#d62020"></span>0.1 mm 以内 <span class="dot" style="background:#f0961e"></span>0.3 mm 以内 <span class="dot" style="background:#f5dc3c"></span>0.5 mm 以内。咬合紙の印記が「当たった所」なら、近接マップは「近づいた所」です — 咬合が少し変われば当たるかもしれない候補として見られます。ただし、強く噛みしめたときの接触や、将来の咬耗を予測するものではありません。咬合紙の印記が帯を覆うときは、運動ごとのチェックを外して見てください。要約には、帯ごとの面積(咬合平面に投影した面積)も出ます。チェックするとすぐ下に四つのボタン(<span class="btn">0.05 mm 以内</span> <span class="btn">0.1 mm 以内</span> <span class="btn">0.3 mm 以内</span> <span class="btn">0.5 mm 以内</span>)が出ます。選んだ間隙以内だけを塗るので、最も狭い帯から一段ずつ広げて見られます(最初は四段階すべて)。段階を変えても記録し直す必要はなく、要約の面積はいつも四段階すべてを示します。
+      <ul>
+        <li>咬耗面を見つける機能ではありません。帯を広げるほど、咬耗していない面が多く混ざります。咬耗面を手で塗って比べた一症例では、紫の帯(0.05 mm 以内)の 74% が咬耗面で、赤の帯は 61%、オレンジの帯は 54%、黄色の帯は 44% でした — 一症例だけの数値です。</li>
+        <li>いまの対合歯から離れてしまった古い咬耗面(対合歯が変わった、犬歯誘導が変わったなど)は現れません。</li>
+        <li>スキャンが実際より開いた位置で合わせられていると、間隙が大きく出て、帯の形が変わります。上の一症例では、顆路傾斜角やベネット角を変えても、帯は大きくは変わりませんでした。</li>
+      </ul>
+    </li>
+    <li>記録したあとで設定を変えると、「設定が変わりました — もう一度記録してください」と出ます。そのときは <span class="btn primary">もう一度記録</span> を押してください。<span class="btn">消去</span> を押すと印記をすべて消します。</li>
+  </ul>
+
+  <h3 id="m-ref"><span class="n">10</span>参考STLを作る <span class="muted" style="font-weight:400;font-size:14px">(2.0 beta 6 の試験機能)</span></h3>
+  <p>できあがった補綴物のデザインから、<b>咬頭嵌合位の接触は残し、臼歯部の運動時の干渉だけを削ったSTL</b>を作ります。3Shape や exocad で元のデザインに重ね、どこをどれだけ直せばよいかを見るための参考用です。</p>
+  <ul>
+    <li><b>削る接触</b>:前方運動の臼歯接触、非作業側の臼歯接触、作業側の大臼歯接触。<b>残す接触</b>:咬頭嵌合位の接触と、作業側の小臼歯接触。前歯と犬歯、マージン、内面には触れません。スキャンのファイル(支台歯・対合歯)も変えません。</li>
+  </ul>
+  <ol class="steps">
+    <li><span class="btn">1. 歯の境界を確認…</span> — 犬歯・小臼歯・大臼歯の分かれ目を赤い線で示します。<b>下顎と上顎の両方を見て</b>、線が歯と歯の間にあれば <span class="btn primary">確認しました</span> を押します。ずれた線があれば、下でその境界のボタンを選び、模型上で歯と歯の間を押してください。欠損や叢生のある症例では、自動で見つけた線が歯一本分ずれることがあります。そのままだと違う歯を削ってしまうので、作る前に必ず確認してください。</li>
+    <li><b>運動中に残すすき間</b>(最初は 0.1 mm)を決めて <span class="btn primary">2. 参考STLを作る</span> を押します。20秒から1分ほどかかります。</li>
+    <li>模型に <span class="dot" style="background:#e8761e"></span>橙・赤の点(削った所。赤いほど深い)、<span class="dot" style="background:#145adc"></span>青い点(残した咬頭嵌合位の接触)、<span class="dot" style="background:#8c14aa"></span>紫の点(咬頭嵌合位で先に当たる所)が付きます。表には、部位ごとの削った深さと、不要な接触が何 mm 動いた所で終わるかが出ます。できたSTLを測り直した値です。</li>
+    <li><span class="btn">元の補綴物</span> と <span class="btn">参考STL</span> を切り替えながら下顎を動かし、<a href="#m-paper">[バーチャル咬合紙]</a>と<a href="#m-section">[断面表示]</a>で比べます。</li>
+    <li><span class="btn primary">3. STLを保存 (zip)</span> — ダウンロードフォルダに zip 一つで保存します。解凍して 3Shape や exocad に読み込むと、元のデザインと同じ位置に重なります。3Shape では追加スキャン(Additional scans)として、exocad ではエキスパートモードのメッシュ追加(Add/Remove Mesh)で読み込んでください。メニュー名はバージョンによって違うことがあります。exocad で正しい位置に重なるかはまだ確かめていないので、先に確認してください。<code>REF_</code> で始まるファイルが参考STL、<code>MARK_</code> で始まるファイルが削った所と接触の印です。ファイル名とSTLの中に、元のファイル名は入りません。</li>
+  </ol>
+  <div class="callout info">
+    <b>知っておいてほしいこと</b>
+    <ul>
+      <li>咬頭嵌合位から少し動いた間(サンプル症例では 1.4 mm まで)は臼歯の接触が残ります。接触点のまわりを急に削ると接触点が吹き出物のように盛り上がるので、なだらかにつながる分だけ削ります。</li>
+      <li>デザインで対合歯と少し重ねてある接触は、意図したものとみなし、重なっている分は干渉に数えません。</li>
+      <li>補綴物が関わらない天然歯どうしの接触はそのまま残し、下顎はその接触に沿って動くとみなします。</li>
+      <li>補綴物が薄い所は、厚み 0.5 mm を残す所までしか削りません。そのために削る量を抑えた所があれば、結果の下でお知らせします。</li>
+      <li>咬頭嵌合位で先に当たる所は、直さずに印だけを付けます。咬頭嵌合位の咬合はデザインで直接合わせてください。</li>
+      <li>誘導する前歯と犬歯がスキャンにない方向は、干渉を判定できないため飛ばします。</li>
+      <li>平均値の運動で計算しています。患者さんの実際の顆路とは違うことがあるので、<b>このSTLからそのまま補綴物を作らず</b>、デザインを直すための参考としてだけ使ってください。</li>
+    </ul>
+  </div>
+
+  <h3 id="m-section"><span class="n">11</span>断面表示</h3>
+  <p>上下顎を平面で切り、その位置の輪郭を小さなウィンドウに描きます。<b>平面は上顎に固定されている</b>ので、下顎を動かしたり <span class="btn">▶ 再生</span> を押したりすると、同じ位置の断面と接触がリアルタイムで変わります。画面上の <span class="btn">断面表示</span> ボタンで表示・非表示を切り替えます。</p>
+  <ul>
+    <li><b>切る位置を選ぶ</b> — <span class="btn">矢状面</span> は正中線に沿って前後に、<span class="btn">前頭面</span> は臼歯部を左右に切ります。<span class="btn">歯をクリックして頰舌的に切る</span> を押して見たい歯をクリックすると、その歯を頰舌的に切ります。このとき、接触と間隙は3D画面の丸い平面の中だけで数えます。</li>
+    <li><b>平面を動かす</b> — 3D画面の<span class="dot" style="background:#1b3fd6"></span>青いハンドルをドラッグすると平面が平行に動き、<span class="dot" style="background:var(--red)"></span>赤いハンドルをドラッグすると回転・傾斜します。断面図の下の<b>断面の位置</b>、パネルの<b>断面の向き</b>・<b>断面の傾き</b>のスライダーでも動かせます。平面を正面から見ているときはハンドルをドラッグできないので、画面を少し回すか、スライダーを使ってください。</li>
+    <li><b>断面のウィンドウ</b> — ホイールで拡大・縮小、ドラッグで移動、<span class="btn">全体表示</span>(またはダブルクリック)で最初の大きさに戻ります。タイトルの行をドラッグするとウィンドウが動き、右下の角をドラッグすると大きさが変わります。</li>
+    <li><b>図の上の1行</b> — 接していれば<b>接触が何か所か</b>を、離れていれば<b>最小間隙</b>とその位置(点線)を示します。数値ボックスと同じ方法(咬合平面に垂直)で測るので、斜面では実際の最短距離より大きく出ます。</li>
+    <li><b>咬頭嵌合位で2本の線が重なって見えるとき</b> — スキャンどうしがもともと重なっている深さが、そのまま見えています。アプリはこの深さをスキャンの余裕とみなし、食い込みではなく接触と数えます。余裕がある位置では、最小間隙の横に <code>(輪郭の間 0.12 + スキャンの余裕 0.30)</code> のように分けて示します。</li>
+    <li><b>下顎の開始位置を薄く残す</b>(最初はオン) — 動かす前の下顎の輪郭を薄い線で残すので、どちらへどれだけ動いたかを見比べられます。</li>
+    <li><b>3Dモデルも切って表示</b> — 3D画面のモデルと咬合器の本体も、その平面で切って内側を見せます。<b>反対側を切り取る</b>で、残す側を変えられます。見え方が変わるだけで、接触の計算には影響しません。</li>
+  </ul>
+
+  <h3 id="m-measure"><span class="n">12</span>距離計測</h3>
+  <ul>
+    <li><span class="btn">距離計測</span> を押して<b>2点</b>を順にクリックすると、直線距離(mm)が出ます。3D画面のモデルでも、断面図でもクリックできます。断面図では、近くの輪郭線に自動で吸着します。続けていくつでも測れます。終えるときは <span class="btn">距離計測</span> をもう一度押すか、Escを押してください。</li>
+    <li><b>点はクリックした顎に付きます。</b>上顎と下顎に1点ずつ置いて下顎を動かすと、距離も一緒に変わります。</li>
+    <li>パネルの一覧には、直線距離とともに、咬合平面を基準に分けた<b>垂直</b>・<b>水平</b>の距離も出ます。上下の中切歯の切縁に1点ずつ置くと、オーバーバイトとオーバージェットの目安になります。</li>
+    <li>断面から 0.5 mm を超えて離れた計測は、断面図には出ず、3D画面にだけ出ます。</li>
+  </ul>
+
+  <h3 id="m-show"><span class="n">13</span>表示</h3>
+  <ul>
+    <li>上顎を表示 · 下顎を表示</li>
+    <li><b>上顎の不透明度 · 下顎の不透明度</b> — 上顎を下げると上顎が透けて下顎側の印記を上から見られ、下顎を下げると上顎側の印記を下から見られます。変わるのは表示だけで、接触の計算には影響しません。</li>
+    <li>咬合器(顆頭・顆路・切歯指導釘)を表示 · 咬合平面を表示 · 基準点を表示</li>
+    <li><b>咬合器本体を表示</b> — 上下のフレーム、顆頭までつながるアーム(または支柱)、調節部、マウンティングプレートと石膏、切歯指導釘と指導板を描き、模型が咬合器に付いた姿で見せます。黒い支柱と真鍮色の調節部をもつクラシック風の2本支柱で、特定の製品を写したものではありません。
+      <ul>
+        <li><b>装飾です。</b>顆頭の位置だけが計算値に従い、ほかの寸法は写真を見て見積もったものなので、接触や運動の計算にはまったく影響しません。目盛りや調節部の位置から設定値を読むことはできません。</li>
+        <li>このプログラムは上顎を固定して下顎を動かすので、下のフレームが下顎と一緒に動きます(上部を動かす多くの実際の咬合器とは逆です)。</li>
+        <li>本体を表示すると、計算用の細い目印のピンと顆頭の上の半透明の板は隠れ、代わりに本体の切歯指導釘が見えます(切歯指導板の誘導では、目印のピンもそのまま見えます)。正面から見るときは、前歯を隠さないように切歯指導釘が透けます。咬合面の視点では、隠した顎の側のフレームも一緒に隠れます。</li>
+        <li>じゃまなときはチェックを外してください。顆頭の球・顆路の線・目印のピンだけが残ります。</li>
+      </ul>
+    </li>
+    <li><b>運動の軌跡を表示</b> — 動いた道筋を線で残します(黒 = 切歯点、青 = 右顆頭、オレンジ = 左顆頭)。</li>
+  </ul>
+
+  <h3 id="m-limit"><span class="n">14</span>計算方法と限界</h3>
+  <ul>
+    <li><b>平均値マウントです。</b>この患者さんの実測値(フェイスボウ、顆路の記録)ではないので、結果は「平均的な咬合器に付けたとしたら」と読んでください。補綴物や歯を調整する前に、口腔内で接触と運動を確かめてください。</li>
+    <li><b>部分歯列のマウント</b>は、指定した歯を平均歯列(全顎症例7例の平均)に合わせて、欠けた側を補います。位置と正中線は指定した点から、咬合平面の傾きは咬み合う咬合面から求めます。反対側は平均で補ったもので、この患者さんの実際の歯列ではありません。</li>
+    <li><b>バイトスキャン</b>は接触計算に使わず、上下顎は CAD が書き出した位置関係をそのまま使います。比較用の再位置合わせは、バイトスキャンの面と顎のスキャンの面の距離を小さくする剛体の位置合わせ(点-面 ICP)です。一つのバイトスキャンに上下両方の面が入っているため、面ごとに近い方の顎に割り当て、二つの距離が近い所(咬頭が重なる境目)は除きます。スキャン自体のゆがみ(全顎スキャンの反りなど)は直せません。</li>
+    <li>上顎を固定し、下顎だけを動かします。左右の顆頭は決められた顆路に沿って動き、残る回転は、歯が(指導板の誘導では切歯指導釘が切歯指導板に)最初に当たるまで閉じて決めます。歯の誘導なら、切歯指導釘を上げた咬合器で、下顎を手で動かすのと同じです。</li>
+    <li><b>咬頭嵌合位でのスキャンの重なり = 余裕</b>:咬頭嵌合位でスキャンどうしが重なる深さをマス目ごとに記録し、上下の面がその余裕を持ったまま動きます。そのため、咬頭嵌合位で重なっていた面どうしは、運動中もその深さまで重なって見えることがあります。</li>
+    <li><b>補綴物と余裕</b>:補綴物が関わる接触には、咬頭嵌合位でも運動中でも余裕を適用せず、許容する食い込みだけを認めます。余裕を使うのは、スキャンの面どうしが当たるときだけです。そのため、スキャンどうしの重なりが深い症例では、運動中に対合歯のスキャンの面が補綴物に移る瞬間に下顎がその分だけ開き、補綴物の接触が実際より強めに出ることがあります。</li>
+    <li>間隙は、咬合平面に垂直な方向に測ります(0.1 mm 格子)。そのため、斜面では実際の最短距離より大きく出て、急なほど差が大きくなります。0.1 mm は測る点の間隔であり、測定の精度ではありません。</li>
+    <li>スキャンが鏡像(左右が反転したファイル)だと、左右が入れ替わって出ます。</li>
+  </ul>
+</section>
+
+<!-- ───────────────────────── 5 ───────────────────────── -->
+<section id="colors">
+  <h2>5. 色の見方</h2>
+  <table>
+    <tr><th style="width:30%">色</th><th>意味</th></tr>
+    <tr><td><span class="dot" style="background:var(--red)"></span>赤い点</td><td>接触 — 間隙が接触の基準以内(動かしている間、リアルタイムで表示)。咬頭嵌合位で重なっていたスキャンの面は、その余裕を考慮して数えます。じゃまなときは、<a href="#m-paper">[バーチャル咬合紙]</a>の<b>現在の接触・重なり</b>のチェックを外してください。</td></tr>
+    <tr><td><span class="dot" style="background:var(--amb)"></span>黄色の点</td><td>近接 — 0.3 mm 以内(オンにしたときのみ)</td></tr>
+    <tr><td><span class="dot" style="background:var(--mag)"></span>マゼンタの点</td><td>干渉 — モデルどうしが許容値より深く重なっている(スキャンノイズや位置合わせが原因のこともあります)</td></tr>
+    <tr><td><span class="dot" style="background:#1d1c1a"></span><span class="dot" style="background:var(--pro)"></span><span class="dot" style="background:var(--r)"></span><span class="dot" style="background:var(--l)"></span>印記</td><td>バーチャル咬合紙 — 咬頭嵌合位 · 前方 · 右側方 · 左側方</td></tr>
+    <tr><td><span class="dot" style="background:#78149a"></span><span class="dot" style="background:#d62020"></span><span class="dot" style="background:#f0961e"></span><span class="dot" style="background:#f5dc3c"></span>帯</td><td>近接マップ — 運動中に最も近づいた間隙が 0.05 · 0.1 · 0.3 · 0.5 mm 以内(バーチャル咬合紙でチェックしたときのみ)</td></tr>
+    <tr><td><span class="dot" style="background:var(--r)"></span>青 / <span class="dot" style="background:var(--l)"></span>オレンジ</td><td>患者さんの<b>右側 / 左側</b> — 顆頭の球、顆頭の軌跡、基準点、グラフの曲線は、すべてこの約束に従います。</td></tr>
+    <tr><td><span class="dot" style="background:#3b3a36"></span><span class="dot" style="background:#2a78d6"></span>断面の線</td><td>断面図では<b>黒 = 上顎、青 = 下顎</b>、薄い青 = 下顎の開始位置、赤 = 接触です。ここでだけ、青は右側ではなく下顎を表します。</td></tr>
+  </table>
+  <p class="note"><b>バイトスキャンを重ねて表示</b>の色 — バイトスキャンの面から最も近い上下顎スキャンの面までの距離です。</p>
+  <table>
+    <tr><th style="width:30%">色</th><th>意味</th></tr>
+    <tr><td><span class="dot" style="background:#1d9a4e"></span>緑</td><td>0.1 mm 以内 — よく合っている</td></tr>
+    <tr><td><span class="dot" style="background:var(--amb)"></span>黄</td><td>0.25 mm 以内</td></tr>
+    <tr><td><span class="dot" style="background:var(--red)"></span>赤</td><td>0.5 mm 以内 — あまり合っていない</td></tr>
+    <tr><td><span class="dot" style="background:#b9b5ab"></span>灰色</td><td>0.5 mm より遠い — たいていは顎のスキャンにない面(頬・口唇・歯肉の端など)</td></tr>
+  </table>
+</section>
+
+<!-- ───────────────────────── 6 ───────────────────────── -->
+<section id="trouble">
+  <h2>6. 困ったときは</h2>
+  <dl class="faq">
+    <dt>[フォルダを開く…]を押したのに、ウィンドウが出ません。</dt>
+    <dd>10秒ほど待ってみてください。それでも見えないときは、ほかのウィンドウの後ろに隠れていることがあるので、ブラウザをいったん最小化してみてください。</dd>
+    <dt>「上顎と下顎のモデルが両方必要です」/「このフォルダには STL・PLY ファイルがありません」</dt>
+    <dd>症例フォルダの直下に、上顎と下顎のファイルが両方あるか確かめてください。サブフォルダに入っていると読み込みません。</dd>
+    <dt>上顎と下顎が入れ替わって見えます。</dt>
+    <dd><a href="#m-model">[モデル]</a>の一覧で、そのファイルの右の欄を変えてください。</dd>
+    <dt>スキャンが補綴物とみなされました(またはその逆)。</dt>
+    <dd>名前が上の規則と違うと、間違うことがあります。<a href="#m-model">[モデル]</a>の一覧で、そのファイルの欄を<b>上顎スキャン</b>、<b>上顎補綴</b>のように正しく変えてください。</dd>
+    <dt>バイトスキャンが上顎や下顎とみなされました(またはその逆)。</dt>
+    <dd>名前に <code>bite</code> がないと、バイトスキャンとはわかりません。<a href="#m-model">[モデル]</a>でそのファイルの欄を<b>バイト</b>に変えてください(逆の場合は上顎か下顎に)。バイトスキャンを上顎や下顎のままにしておくと、中に入っている反対側の顎の面まで接触計算に入り、咬合が大きく狂います。</dd>
+    <dt>「バイトスキャンが、この上下顎スキャンにほとんど接していません」</dt>
+    <dd>バイトスキャンと上下顎スキャンが、別々の座標系で書き出された可能性があります(例:別の日にスキャンした顎のファイル)。同じ症例から一緒に書き出したファイルか確かめてください。その場合も、位置関係は書き出された座標のまま使います。</dd>
+    <dt>[咬頭嵌合位へ]を押しても、下顎が少し開いています。</dt>
+    <dd>まず二つのことを確かめてください。① マウントの欄に<b style="color:var(--warn)">⚠ 補綴物が高くなっています</b>と出ていれば、補綴物が先に当たって下顎が開いています。補綴物の上の赤い点を見て、スキャンのファイルが名前のために補綴物とみなされていないかも確かめてください。② <a href="#m-mount">[咬頭嵌合位 = スキャンの位置関係に固定]</a>をオフにしていて、スキャンの重なりが許容する食い込みより深いと、最初に当たる所まで下顎を開いて始まります。</dd>
+    <dt>「基準点を自動検出できませんでした」— または、点がおかしな所に付いています。</dt>
+    <dd><a href="#m-mount">[手動で指定(3点)]</a>で指定してください。自動検出できなかった症例でも押すことができ、クリックする順番が画面上部に表示されます。</dd>
+    <dt>片側だけ(または前歯だけ)をスキャンした症例です。</dt>
+    <dd><a href="#m-part">[部分歯列を指定]</a>で下顎の歯を3本以上指定すると、マウントできます。</dd>
+    <dt>「左右の番号が入れ替わっているようです」/「指定した位置が歯の番号と合いません」</dt>
+    <dd>指定した点の並びが歯の番号と合わないという意味です。番号を確かめてもう一度指定し、<a href="#m-model">[モデル]</a>で上顎と下顎が逆になっていないかも見てください。臼歯だけを指定した場合は、左右を逆に選んでも表示が出ないことがあるので、紫の破線が正しい側へ続いているかを目で確かめてください。</dd>
+    <dt>画面が真っ白で、何も表示されません。</dt>
+    <dd>ブラウザを再読み込み(F5)してみてください。それでも変わらなければ、Chrome や Edge など、新しいブラウザで試してください。</dd>
+    <dt>「咬合器プログラムが終了しています」— または「このサイトにアクセスできません」と出ます。</dt>
+    <dd>プログラムが終了しています(咬合器のタブをすべて閉じたあと、残っていた古いタブに戻ったときによく起こります)。そのタブを閉じて、プログラムをもう一度起動してください。</dd>
+    <dt>プログラムが動いているかどうかは、どうすればわかりますか。終了のしかたは?</dt>
+    <dd>咬合器のタブが開いている間は動いています。タブをすべて閉じると数秒後に自動で終了するので、特に何もする必要はありません。自分で終了させたいときは、タスクマネージャーで <b>VirtualArticulator_2.0beta6</b>を終了してください。</dd>
+    <dt>起動したのに、何も起こりません。</dt>
+    <dd>ブラウザが開くまで数秒かかります(新しく受け取った exe の初回は、ウイルス対策ソフトの検査で20~30秒)。起動できなかったときは、理由を書いたメッセージが出ます。</dd>
+  </dl>
+</section>
+
+<section id="license">
+  <h2>7. 著作権と利用条件</h2>
+  <p><b>© 2026 Gyuhyong Lee</b></p>
+  <p>診療・教育の目的であれば無料で利用でき、元のままの形で他の方に配布することもできます。著作権者の許可なく販売すること、改変して配布することはできません。</p>
+  <p>制作協力:Claude、GPT</p>
+  <p class="note">3Shape、exocad などの製品名は各社の商標であり、本プログラムはこれらの会社とは関係ありません。</p>
+  <p>3D表示には three.js を使用しています。上記の条件は three.js には適用されず、three.js は下記の MIT License に従います。</p>
+  <pre lang="en" style="white-space:pre-wrap;font-size:12px;line-height:1.5">The MIT License
+
+Copyright © 2010-2023 three.js authors
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the &quot;Software&quot;), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in
+all copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED &quot;AS IS&quot;, WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
+THE SOFTWARE.</pre>
+</section>
+
+<footer>© 2026 Gyuhyong Lee · バーチャル咬合器 · 取扱説明書 簡易版(2026-12-15)</footer>
+</main>
+</body>
+</html>
