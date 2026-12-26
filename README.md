@@ -19,7 +19,7 @@
 
 1. 이 저장소의 **Releases**에서 실행 파일(`.exe`)을 받습니다. 설치는 필요 없습니다.
 2. 상·하악 스캔 파일이 든 폴더를 실행 파일 아이콘 위에 끌어다 놓으면 브라우저에 증례가 열립니다.
-3. 자세한 사용법은 [사용설명서](docs/사용설명서.html)를 내려받아 브라우저로 열어 보세요. 프로그램 안의 [사용설명서] 단추로도 볼 수 있습니다.
+3. 자세한 사용법은 [사용설명서](https://gyuhlee2290.github.io/virtual-articulator/%EC%82%AC%EC%9A%A9%EC%84%A4%EB%AA%85%EC%84%9C.html)를 보세요. 프로그램 안의 [사용설명서] 단추로도 볼 수 있습니다.
 
 처음 실행할 때 Windows가 "PC를 보호했습니다"라는 창을 띄울 수 있습니다. 서명되지 않은 프로그램이기 때문입니다. Releases에 적힌 SHA-256 값과 받은 파일의 값이 같은지 확인한 뒤 실행하세요.
 
@@ -43,7 +43,7 @@ A Windows program that mounts upper and lower scans (STL or PLY) on an average-v
 
 **For testing only.** Movements are calculated from average values and may differ from the patient's actual movements. Do not diagnose or decide treatment from this program alone, and do not manufacture a restoration directly from the reference STL it creates.
 
-Download the `.exe` from **Releases** (no installation needed), then drag a case folder onto its icon. See the [user manual](docs/UserManual_en.html) (download it and open it in a browser).
+Download the `.exe` from **Releases** (no installation needed), then drag a case folder onto its icon. See the [user manual](https://gyuhlee2290.github.io/virtual-articulator/UserManual_en.html).
 
 Patient files are read only on your PC and are never sent anywhere. When online, the program reads only the latest version number at startup. **Do not upload patient scans, screenshots or patient names to this repository.**
 
@@ -57,7 +57,7 @@ Free for clinical and educational use; you may share it unmodified. Selling it o
 
 **試験用です。** 平均値で計算した運動のため、患者さんの実際の運動とは異なることがあります。このプログラムの結果だけで診断や治療方針の決定をしないでください。作成した参考 STL からそのまま補綴物を製作しないでください。
 
-**Releases** から `.exe` をダウンロードし(インストール不要)、症例フォルダーをアイコンの上にドラッグしてください。詳しくは[取扱説明書](docs/UserManual_jp.html)をダウンロードしてブラウザーで開いてください。
+**Releases** から `.exe` をダウンロードし(インストール不要)、症例フォルダーをアイコンの上にドラッグしてください。詳しくは[取扱説明書](https://gyuhlee2290.github.io/virtual-articulator/UserManual_jp.html)をご覧ください。
 
 患者ファイルはお使いの PC の中だけで読み込み、外部へは送信しません。インターネット接続時は、起動時に最新の版番号だけを読み取ります。**患者さんのスキャン、画面キャプチャ、氏名をこのリポジトリに載せないでください。**
 
