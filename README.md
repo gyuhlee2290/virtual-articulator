@@ -1,4 +1,4 @@
-# 가상 교합기 (Virtual Articulator)
+# 가상 교합기 (Virtual Articulator) — Dental Articulator Software
 
 **한국어** · [English](#english) · [日本語](#日本語)
 
@@ -39,7 +39,7 @@
 
 ## English
 
-A Windows program that mounts upper and lower scans (STL or PLY) on an average-value articulator, moves the mandible, and shows where the teeth touch and where they separate. Current version: **2.0 beta 6 (test version)**.
+A virtual **dental articulator** for Windows. It mounts upper and lower scans (STL or PLY) on an average-value articulator, moves the mandible, and shows where the teeth touch and where they separate. Current version: **2.0 beta 6 (test version)**.
 
 **For testing only.** Movements are calculated from average values and may differ from the patient's actual movements. Do not diagnose or decide treatment from this program alone, and do not manufacture a restoration directly from the reference STL it creates.
 
